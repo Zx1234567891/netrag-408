@@ -19,6 +19,8 @@ BGE_EMBEDDING = "BAAI/bge-small-zh-v1.5"
 BGE_RERANKER = "BAAI/bge-reranker-base"
 _BGE_QUERY_PROMPT = "为这个句子生成表示以用于检索相关文章："
 _RERANK_SHORTLIST = 8
+_RERANK_QUERY_BYTES = 256
+_RERANK_PAIR_BYTES = 900
 _LOG = logging.getLogger(__name__)
 
 # The first phrase is the preferred name. Chapter numbers follow the course taxonomy.
@@ -62,6 +64,7 @@ _TERMS = (
     (4, "路由聚合", "路由汇总", "超网", "前缀聚合", "前缀汇总", "合并网段", "合并前缀", "合并路由", "地址聚合", "路由摘要"),
     (4, "最长前缀匹配", "最长匹配", "最长网络前缀", "最长匹配原则"),
     (4, "IP数据报与分片", "ip分片", "ipv4分片", "数据报分片", "数据包分片", "数据包太大", "最大传输单元", "片偏移", "mtu"),
+    (4, "片偏移", "分片偏移", "fragment offset"),
     (4, "IPv4地址与分类", "ipv4地址", "地址分类", "a类地址", "b类地址", "c类地址", "ipv4"),
     (4, "IPv6协议", "ipv6"),
     (4, "生存时间", "ttl", "hop limit", "hop-limit", "hoplimit", "跳数限制", "跳限", "跳数上限字段"),
@@ -143,11 +146,14 @@ _ROUTE_LOSS = re.compile(r"不可达|无法到达|路由(?:失效|中毒|毒化)
 _TOPIC_PATTERNS = (
     (1, "吞吐量与链路瓶颈", re.compile(r"链路.{0,15}带宽.{0,5}(?:瓶颈|最[小低慢])|最[小低慢].{0,10}链路.{0,6}(?:速率|带宽)")),
     (1, "端到端时延", re.compile(r"(?:多段|多跳|逐跳|逐段|端到端).{0,35}(?:时延|延迟|等待时间|传输时间|总时间)")),
-    (2, "存储转发", re.compile(r"(?:收完|完整接收|收齐).{0,18}(?:转发|下一段|下一跳)")),
+    (2, "存储转发", re.compile(r"(?:收完|完整接收|收齐|收全).{0,18}(?:转发|下一段|下一跳|往下发|再发出)")),
     (3, "CRC循环冗余校验", re.compile(r"帧.{0,30}(?:尾部校验|帧尾校验|查错|检错)")),
     (3, "MAC地址", re.compile(r"(?:以太网|以太帧|ethernet|交换机|帧头).{0,30}(?:源|目的|目标)地址")),
     (4, "路由聚合", re.compile(r"(?:路由表|路由项|路由条目|转发表|网段|子网|地址块|前缀).{0,35}(?:合[成为并]|并成|聚合|汇总|更短.{0,8}前缀)")),
     (4, "子网划分与CIDR", re.compile(r"(?:划分|等分|分成).{0,12}子网")),
+    (4, "IP数据报与分片", re.compile(
+        r"(?:(?<![a-z0-9])ip(?:v4)?(?![a-z0-9])|数据报|路由器).{0,45}"
+        r"(?:分片|每片|片偏移|(?<![a-z])mf(?![a-z]))")),
 )
 
 
@@ -192,6 +198,13 @@ def _concepts(text: str) -> list[tuple[int, str]]:
     for chapter, term, pattern in _TOPIC_PATTERNS:
         if (chapter, term) not in concepts and pattern.search(text):
             concepts.append((chapter, term))
+    if (4, "IP数据报与分片") in concepts and "偏移" in text and (4, "片偏移") not in concepts:
+        concepts.append((4, "片偏移"))
+    if ((1, "吞吐量与链路瓶颈") not in concepts
+            and re.search(r"各段|几段|多段|多跳|串联|多条链路|各条链路", text)
+            and re.search(r"速率|带宽|网速", text)
+            and re.search(r"快慢|上限|上界|多快|最[慢快大小高低多]|瓶颈", text)):
+        concepts.append((1, "吞吐量与链路瓶颈"))
     if "滑动窗口" in text or "滑窗" in text or _RECEIVER_LIMIT.search(text):
         for chapter, term, context in _WINDOW_CONTEXT:
             if (chapter, term) not in concepts and context.search(text):
@@ -206,6 +219,7 @@ class _Query:
     aliases: tuple[str, ...]
     chapters: frozenset[int]
     concepts: frozenset[str]
+    hints: tuple[str, ...]
     exam_id: str | None
 
     def as_dict(self) -> dict[str, Any]:
@@ -218,6 +232,26 @@ class _Query:
         }
 
 
+def _intent_terms(text: str, topics: Set[str]) -> tuple[str, ...]:
+    """Recover operations and fields implicit in descriptions of a task."""
+    terms = []
+    if "端到端时延" in topics and re.search(r"哪些|几项|组成|包含|包括|构成|加起来", text):
+        terms.extend(("发送时延", "传播时延", "排队时延", "处理时延"))
+    if "存储转发" in topics and re.search(r"切成|分成|小包|最后一包", text):
+        terms.extend(("分组交换", "传输时延"))
+    if "吞吐量与链路瓶颈" in topics and "吞吐量" not in text:
+        terms.extend(("最大吞吐量", "链路带宽"))
+    if "子网划分与CIDR" in topics and "掩码" in text and re.search(r"网络地址|网络号|网段|子网地址", text):
+        terms.extend(("子网掩码", "按位与", "网络地址"))
+    if "香农定理" in topics and re.search(r"噪声|信噪比|snr", text):
+        terms.extend(("信噪比", "信道容量"))
+    if "IP数据报与分片" in topics and re.search(r"偏移|每片|分片|逐片", text):
+        terms.extend(("IP分片", "片偏移", "MTU"))
+    if "TCP连接建立" in topics and re.search(r"初始序号|起始序号|第[一二三]次握手", text) and "tls" not in text:
+        terms.extend(("三次握手", "SYN", "ACK"))
+    return tuple(term for term in terms if _normalize(term) not in text)
+
+
 def _rewrite(query: str, year: int | None = None) -> _Query:
     normalized = _normalize(query)
     concepts = _concepts(normalized)
@@ -228,6 +262,9 @@ def _rewrite(query: str, year: int | None = None) -> _Query:
             r"耗时|多久|时间|时延|延迟|测量|估计|估算|(?:需|花|过|等|要)(?:几个|多少个?)rtt", normalized):
         concepts.remove((1, "往返时间"))
     aliases = tuple(term for _, term in concepts if _normalize(term) not in normalized)[:8]
+    topics = frozenset(term for _, term in concepts)
+    hints = _intent_terms(normalized, topics)
+    aliases = tuple(dict.fromkeys((*aliases, *hints)))
     expanded = " ".join((normalized, *aliases)).strip()
     chapter_counts = Counter(chapter for chapter, _ in concepts)
     peak = max(chapter_counts.values(), default=0)
@@ -238,7 +275,7 @@ def _rewrite(query: str, year: int | None = None) -> _Query:
     # particular, an explicit year must not be replaced when the two conflict.
     if year is not None and not exam and (number := _QUESTION_NUMBER.fullmatch(normalized)):
         exam_id = f"{year}_{number[1] or number[2]}"
-    return _Query(normalized, expanded, aliases, chapters, frozenset(term for _, term in concepts), exam_id)
+    return _Query(normalized, expanded, aliases, chapters, topics, hints, exam_id)
 
 
 def rewrite_query(query: str, *, year: int | None = None) -> dict[str, Any]:
@@ -285,6 +322,29 @@ def _rerank_text(document: dict) -> str:
     return f"{question}\n{correct}\n{analysis}\n考点：{tags}"
 
 
+def _focus_passage(document: dict, topics: Set[str], available: int) -> str:
+    """Expose a matching subquestion hidden beyond the reranker's prefix."""
+    text = _rerank_text(document)
+    stem = _clean_field(document.get("question") or document.get("text") or "")
+    raw = stem.encode("utf-8")
+    if not topics or len(raw) <= available:
+        return text
+    head = raw[:available].decode("utf-8", errors="ignore")
+    missing = topics.difference(term for _, term in _concepts(_normalize(head)))
+    if not missing:
+        return text
+    sections = re.split(r"(?m)(?=^[ \t]*[（(]?\d{1,2}[)）])", stem)
+    # Some imports include numbered solutions in the stem as well.
+    best, overlap = "", 0
+    for part in sections[1:]:
+        if not re.search(r"[？?]", part):
+            continue
+        hits = sum(term in missing for _, term in _concepts(_normalize(part)))
+        if hits > overlap:
+            best, overlap = part.strip(), hits
+    return best + "\n" + head if best else text
+
+
 class _HttpReranker:
     """Opt-in llama.cpp endpoint. Send only the query and shortlisted passages."""
 
@@ -301,8 +361,8 @@ class _HttpReranker:
     def predict(self, pairs: list[tuple[str, str]], **kwargs) -> list[float]:
         # Byte-level BPE uses at most one token per UTF-8 byte. Leave space
         # for the Qwen prompt in each of the server's 1024-token slots.
-        query = pairs[0][0].encode("utf-8")[:256].decode("utf-8", errors="ignore")
-        available = 900 - len(query.encode("utf-8"))
+        query = pairs[0][0].encode("utf-8")[:_RERANK_QUERY_BYTES].decode("utf-8", errors="ignore")
+        available = _RERANK_PAIR_BYTES - len(query.encode("utf-8"))
         documents = [text.encode("utf-8")[:available].decode("utf-8", errors="ignore") for _, text in pairs]
         try:
             response = httpx.post(self.url, json={"query": query, "documents": documents},
@@ -464,7 +524,9 @@ class HybridRetriever:
             self._predict = lru_cache(maxsize=64)(self._predict)
 
     def _predict(self, query: str, shortlist: tuple[int, ...]) -> tuple[float, ...]:
-        pairs = [(query, _rerank_text(self.documents[i])) for i in shortlist]
+        topics = {term for _, term in _concepts(_normalize(query))}
+        available = _RERANK_PAIR_BYTES - min(_RERANK_QUERY_BYTES, len(query.encode("utf-8")))
+        pairs = [(query, _focus_passage(self.documents[i], topics, available)) for i in shortlist]
         values = tuple(float(v) for v in self._reranker.predict(pairs, batch_size=8, show_progress_bar=False))
         if len(values) != len(shortlist) or not all(math.isfinite(v) for v in values):
             raise ValueError("invalid reranker predictions")
@@ -575,11 +637,10 @@ class HybridRetriever:
         neural = {}
         final_scores = scores
         if self._reranker is not None and strategy == "hybrid" and ranked:
-            # Retrieval uses aliases for recall. The model sees the user's wording
-            # so appended topic names cannot replace the original intent.
+            # Keep the original question first. Only add missing task-specific terms.
             shortlist = tuple(ranked[:max(k, self._rerank_k)])
             try:
-                predictions = self._predict(query.strip(), shortlist)
+                predictions = self._predict(" ".join((query.strip(), *rewritten.hints)), shortlist)
                 neural = dict(zip(shortlist, predictions))
                 strongest_fused = max(scores[i] for i in shortlist)
                 final_scores = {
