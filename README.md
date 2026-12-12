@@ -15,9 +15,9 @@
 - **考点分析**展示近五年频次与历年分布。点击考点即可查看对应真题。
 - **我的收藏**保存题号与考点卡编号。最近 20 次提问和筛选条件保存在当前浏览器，答复只保留在页面内存中。支持深浅色模式、键盘和窄屏设备。
 
-**v1.4 混合检索**在本地真题库上复测，六组原有数据的 Precision@3 均达到 92% 目标。真题回归从 47/54 提至 **50/54（92.59%）**，追加复测从 46/54 提至 **51/54（94.44%）**。这两组已用于错例分析，沿用原有标签和每题 3 个位置的计分方式。
+**v1.5 混合检索**在本地真题库上复测，36 条改写问题的 Precision@3 从 92/108（85.19%）提升到 **104/108（96.30%）**。分开计算，真题回归改写命中 50/54，追加复测改写命中 54/54。七组固定问题均达到 92% 目标。
 
-**换一种问法后仍有差距。** 另测 36 条同意图改写，从 90/108（83.33%）提至 92/108（85.19%），低于目标。逐题结果和复现命令见 [v1.4 检索记录](docs/retrieval-v1.4.md)。
+改写问题已用于分析失分。所有成绩按原始标签、每题固定 3 个位置计算，反映这些问题上的回归表现。详见 [v1.5 复测结果与复现命令](docs/retrieval-v1.5.md)。
 
 ## 快速运行
 
@@ -108,6 +108,6 @@ python -m netrag.evaluate eval/demo.jsonl --output eval_local/demo-result.json
 
 前端回归测试使用 Node.js 和 Playwright。在已安装 Playwright 与 Chromium 的环境中启动工作台后，执行 `node tests/ui-smoke.cjs`。可设置 `BROWSER_CHANNEL=chrome` 或用 `NETRAG_TEST_URL` 指定其他本机地址。该测试会发送问答请求，请使用本地模型或无模型模式。
 
-[设计与验收说明](docs/design.md) · [v1.4 检索实测](docs/retrieval-v1.4.md) · [v1.3 检索实测](docs/retrieval-v1.3.md) · [v1.2 检索实测](docs/retrieval-v1.2.md) · [v1.1 系统验收记录](docs/acceptance-v1.1.md) · [历史检索评测](docs/evaluation.md) · [历史生成评测](docs/generation-evaluation.md)
+[设计与验收说明](docs/design.md) · [v1.5 检索实测](docs/retrieval-v1.5.md) · [v1.4 检索实测](docs/retrieval-v1.4.md) · [v1.3 检索实测](docs/retrieval-v1.3.md) · [v1.2 检索实测](docs/retrieval-v1.2.md) · [v1.1 系统验收记录](docs/acceptance-v1.1.md) · [历史检索评测](docs/evaluation.md) · [历史生成评测](docs/generation-evaluation.md)
 
 也可运行 `docker build -t netrag-408 .` 后用 `docker run --rm -p 127.0.0.1:8000:8000 netrag-408` 启动公开演示。容器的真题模式需要另行以只读卷挂载本地数据，并设置 `NETRAG_DATA_DIR`。

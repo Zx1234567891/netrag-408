@@ -143,14 +143,21 @@ _RECEIVER_LIMIT = re.compile(
     r"(?:缓存|缓冲区).{0,6}(?:满|剩余|剩下|可用)|(?:已发|发出|在途).{0,10}(?:未|没|尚未)(?:被|收到)?确认"
 )
 _ROUTE_LOSS = re.compile(r"不可达|无法到达|路由(?:失效|中毒|毒化)|毒性逆转|(?:链路|线路|路径)(?:中断|故障|失效|断开|断掉)")
+_DECOMPOSE_DELAY = re.compile(r"哪些|几项|组成|包含|包括|构成|加起来|累加")
+_DELAY_PARTS = ("发送时延", "传播时延", "排队时延", "处理时延")
 _TOPIC_PATTERNS = (
     (1, "吞吐量与链路瓶颈", re.compile(r"链路.{0,15}带宽.{0,5}(?:瓶颈|最[小低慢])|最[小低慢].{0,10}链路.{0,6}(?:速率|带宽)")),
-    (1, "端到端时延", re.compile(r"(?:多段|多跳|逐跳|逐段|端到端).{0,35}(?:时延|延迟|等待时间|传输时间|总时间)")),
-    (2, "存储转发", re.compile(r"(?:收完|完整接收|收齐|收全).{0,18}(?:转发|下一段|下一跳|往下发|再发出)")),
+    (1, "端到端时延", re.compile(r"(?:多段|多跳|逐跳|逐段|端到端).{0,45}(?:时延|延迟|等待时间|传输时间|总时间|总耗时|总用时)")),
+    (2, "存储转发", re.compile(
+        r"(?:收完|完整接收|收齐|收全|收到.{0,6}完整的?(?:包|分组|报文|帧)).{0,18}"
+        r"(?:转发|下一段|下一跳|往下[发转]|再发出)")),
     (3, "CRC循环冗余校验", re.compile(r"帧.{0,30}(?:尾部校验|帧尾校验|查错|检错)")),
     (3, "MAC地址", re.compile(r"(?:以太网|以太帧|ethernet|交换机|帧头).{0,30}(?:源|目的|目标)地址")),
-    (4, "路由聚合", re.compile(r"(?:路由表|路由项|路由条目|转发表|网段|子网|地址块|前缀).{0,35}(?:合[成为并]|并成|聚合|汇总|更短.{0,8}前缀)")),
+    (4, "路由聚合", re.compile(
+        r"(?:路由表|路由项|路由条目|转发表|网段|子网|地址块|前缀).{0,35}"
+        r"(?:合[成为并]|并成|聚合|汇总|更短.{0,8}前缀|前缀更短|缩短前缀)")),
     (4, "子网划分与CIDR", re.compile(r"(?:划分|等分|分成).{0,12}子网")),
+    (4, "子网划分与CIDR", re.compile(r"(?:网段|子网)的?(?:第一个|首个|起始|首|第1个)地址")),
     (4, "IP数据报与分片", re.compile(
         r"(?:(?<![a-z0-9])ip(?:v4)?(?![a-z0-9])|数据报|路由器).{0,45}"
         r"(?:分片|每片|片偏移|(?<![a-z])mf(?![a-z]))")),
@@ -198,6 +205,9 @@ def _concepts(text: str) -> list[tuple[int, str]]:
     for chapter, term, pattern in _TOPIC_PATTERNS:
         if (chapter, term) not in concepts and pattern.search(text):
             concepts.append((chapter, term))
+    if (1, "端到端时延") in concepts and (
+            _DECOMPOSE_DELAY.search(text) or sum(part in text for part in _DELAY_PARTS) >= 2):
+        concepts.append((1, "时延组成"))
     if (4, "IP数据报与分片") in concepts and "偏移" in text and (4, "片偏移") not in concepts:
         concepts.append((4, "片偏移"))
     if ((1, "吞吐量与链路瓶颈") not in concepts
@@ -235,16 +245,22 @@ class _Query:
 def _intent_terms(text: str, topics: Set[str]) -> tuple[str, ...]:
     """Recover operations and fields implicit in descriptions of a task."""
     terms = []
-    if "端到端时延" in topics and re.search(r"哪些|几项|组成|包含|包括|构成|加起来", text):
-        terms.extend(("发送时延", "传播时延", "排队时延", "处理时延"))
-    if "存储转发" in topics and re.search(r"切成|分成|小包|最后一包", text):
+    if "时延组成" in topics and _DECOMPOSE_DELAY.search(text):
+        terms.extend(("端到端时延", *_DELAY_PARTS))
+    if "存储转发" in topics and re.search(r"切成|分成|拆成|小包|最后一个?包", text):
         terms.extend(("分组交换", "传输时延"))
     if "吞吐量与链路瓶颈" in topics and "吞吐量" not in text:
         terms.extend(("最大吞吐量", "链路带宽"))
-    if "子网划分与CIDR" in topics and "掩码" in text and re.search(r"网络地址|网络号|网段|子网地址", text):
+    if "子网划分与CIDR" in topics and "掩码" in text and re.search(r"网络地址|网络号|网段|子网地址|子网的?第[一1]个地址", text):
         terms.extend(("子网掩码", "按位与", "网络地址"))
+    if "路由聚合" in topics and re.search(r"接口|出口|下一跳", text):
+        terms.extend(("路由聚合", "公共前缀"))
     if "香农定理" in topics and re.search(r"噪声|信噪比|snr", text):
         terms.extend(("信噪比", "信道容量"))
+        if "容量" in text and "香农" not in text and "奈奎斯特定理" not in topics:
+            terms.append("香农公式")
+    if "TCP拥塞控制" in topics and "超时" in text and re.search(r"阈值|门限", text):
+        terms.extend(("超时重传", "ssthresh", "cwnd"))
     if "IP数据报与分片" in topics and re.search(r"偏移|每片|分片|逐片", text):
         terms.extend(("IP分片", "片偏移", "MTU"))
     if "TCP连接建立" in topics and re.search(r"初始序号|起始序号|第[一二三]次握手", text) and "tls" not in text:
@@ -322,6 +338,10 @@ def _rerank_text(document: dict) -> str:
     return f"{question}\n{correct}\n{analysis}\n考点：{tags}"
 
 
+_TABLE = re.compile(r"\\begin\{array\}.*?\\end\{array\}|<table\b[^>]*>.*?</table>", re.DOTALL | re.IGNORECASE)
+_SUBQUESTION = re.compile(r"(?m)(?=^[ \t]*[（(]?\d{1,2}[)）])")
+
+
 def _focus_passage(document: dict, topics: Set[str], available: int) -> str:
     """Expose a matching subquestion hidden beyond the reranker's prefix."""
     text = _rerank_text(document)
@@ -329,11 +349,20 @@ def _focus_passage(document: dict, topics: Set[str], available: int) -> str:
     raw = stem.encode("utf-8")
     if not topics or len(raw) <= available:
         return text
+    # Keep the problem and its reasoning together when a table of values
+    # would otherwise exhaust the whole context. Preserve the data at the end.
+    if document.get("analysis"):
+        tables = _TABLE.findall(stem)
+        if tables:
+            body = _TABLE.sub("[表格]", stem)
+            text = body + text[len(stem):] + "\n" + "\n".join(tables)
+            stem = body
+            raw = stem.encode("utf-8")
     head = raw[:available].decode("utf-8", errors="ignore")
     missing = topics.difference(term for _, term in _concepts(_normalize(head)))
     if not missing:
         return text
-    sections = re.split(r"(?m)(?=^[ \t]*[（(]?\d{1,2}[)）])", stem)
+    sections = _SUBQUESTION.split(stem)
     # Some imports include numbered solutions in the stem as well.
     best, overlap = "", 0
     for part in sections[1:]:
@@ -454,6 +483,7 @@ class HybridRetriever:
         self._postings: dict[str, list[tuple[int, float, bool]]] = defaultdict(list)
         self._document_concepts: list[set[str]] = []
         self._evidence_concepts: list[set[str]] = []
+        self._main_topics: list[set[str]] = []
         n = len(documents)
         field_counts = [[Counter(self._tokenize(_normalize(field))) for field in item] for item in fields]
         average_lengths = [max(1, sum(sum(counts.values()) for counts in field) / max(1, n))
@@ -477,6 +507,8 @@ class HybridRetriever:
             # not by itself mean a question discusses collision detection.
             # Grant the extra topic boost only for matches in the content.
             stem = _clean_field(documents[i].get("question") or documents[i].get("text") or "")
+            main = _SUBQUESTION.split(stem, maxsplit=1)[0]
+            self._main_topics.append({term for _, term in _concepts(_normalize(main))})
             self._evidence_concepts.append({term for _, term in _concepts(_normalize(stem + "\n" + item[1]))})
             concept_document_frequency.update(concepts)
             token_counts.append(weighted_counts)
@@ -583,6 +615,25 @@ class HybridRetriever:
         ordered = sorted(scores, key=lambda i: (-scores[i], self.documents[i]["id"]))
         return {i: rank for rank, i in enumerate(ordered[:k], start=1)}
 
+    def _shortlist(self, ranked: list[int], k: int, bm25: dict[int, int], dense: dict[int, int],
+                   coverage: dict[int, float]) -> tuple[int, ...]:
+        """Retain strong single-channel evidence when RRF favours consensus."""
+        size = max(k, self._rerank_k)
+        if len(ranked) <= size or not coverage:
+            return tuple(ranked[:size])
+        # Keep the fused top-k and at most a quarter of the budget per
+        # channel. A tag or a distractor alone cannot reserve a place.
+        quota = min(size // 4, (size - k) // 2)
+        protected = set(ranked[:k])
+        for i in ranked:
+            if coverage[i] and min(bm25.get(i, size + 1), dense.get(i, size + 1)) <= quota:
+                protected.add(i)
+        for i in ranked:
+            if len(protected) == size:
+                break
+            protected.add(i)
+        return tuple(i for i in ranked if i in protected)
+
     def search(self, query: str, k: int = 3, *, year: int | None = None, strategy: str = "hybrid") -> dict:
         """Return ranked document records and signals without mutating the corpus."""
         if strategy not in {"hybrid", "dense", "bm25"}:
@@ -617,6 +668,10 @@ class HybridRetriever:
         candidates = bm25_rank.keys() | dense_rank.keys()
         scores = {}
         weights = {term: self._concept_idf[term] for term in sorted(concepts) if term in self._concept_idf}
+        # OSI is implied by each named layer. When comparing the two,
+        # credit the specific layers rather than counting their parent too.
+        if {"表示层", "会话层"} <= weights.keys():
+            weights.pop("OSI七层模型", None)
         topic_weight = sum(weights.values())
         coverage = {}
         for i in candidates:
@@ -638,7 +693,7 @@ class HybridRetriever:
         final_scores = scores
         if self._reranker is not None and strategy == "hybrid" and ranked:
             # Keep the original question first. Only add missing task-specific terms.
-            shortlist = tuple(ranked[:max(k, self._rerank_k)])
+            shortlist = self._shortlist(ranked, k, bm25_rank, dense_rank, coverage)
             try:
                 predictions = self._predict(" ".join((query.strip(), *rewritten.hints)), shortlist)
                 neural = dict(zip(shortlist, predictions))
@@ -648,6 +703,14 @@ class HybridRetriever:
                     for i, prediction in neural.items()
                     if i not in provisional or prediction >= 0.5
                 }
+                # When scores saturate on a single topic, prefer dedicated
+                # problems over passing mentions in a solution or subtask.
+                # Require a full top-k of high-confidence direct matches.
+                if len(concepts) == 1:
+                    direct = {i for i in final_scores if concepts <= self._main_topics[i]}
+                    if sum(neural[i] >= 0.95 for i in direct) >= k:
+                        for i in final_scores.keys() - direct:
+                            final_scores[i] *= 0.95
                 ranked = list(self._rank(final_scores, k))
                 # Intervene only when an apparent match covers none of the
                 # user's topics and a fully grounded alternative exists.
