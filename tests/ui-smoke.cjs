@@ -46,6 +46,8 @@ async function run() {
     await shot(live ? "solution" : "demo-solution");
     await p.click(".trace summary");
     assert(await p.isVisible(".trace table"));
+    assert((await p.innerText(".trace table")).includes("考点覆盖"));
+    assert((await p.innerText(".trace table")).includes("排序分"));
     await p.click("#new");
     await p.selectOption("#strategy", "bm25");
     await p.check("#only-search");

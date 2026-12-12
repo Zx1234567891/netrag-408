@@ -30,17 +30,24 @@ _TERMS = (
     (1, "时延带宽积", "时延和带宽的乘积", "带宽时延积", "带宽延迟积", "bdp"),
     (1, "封装与解封装", "数据封装", "协议封装", "逐层封装", "解封装", "协议数据单元", "pdu"),
     (1, "端到端时延", "发送时延", "传播时延", "传输时延", "排队时延", "处理时延", "端到端延迟", "传播延时", "发送延迟"),
+    (1, "往返时间", "往返时延", "往返延迟", "往返传播时间", "rtt"),
+    (2, "物理层接口特性", "物理接口", "物理层接口", "接口规程", "机械特性", "电气特性", "功能特性", "规程特性", "过程特性"),
+    (2, "传输介质", "传输媒体", "导向介质", "双绞线", "光纤", "光缆", "同轴电缆"),
     (2, "奈奎斯特定理", "奈氏准则", "奈氏定理", "奈奎斯特", "nyquist", "无噪声", "没有噪声", "无码间串扰"),
     (2, "香农定理", "香农公式", "香农极限", "香农容量", "香农信道容量", "shannon", "信噪比", "信号与噪声功率", "信号和噪声功率", "噪声功率比", "s/n", "snr"),
     (2, "码元与比特速率", "码元", "符号速率", "比特率", "波特", "多电平", "多相位", "调制",
      "幅移键控", "频移键控", "相移键控", "正交振幅调制", "qam", "ask", "fsk", "psk"),
     (2, "曼彻斯特编码", "曼彻斯特", "manchester"),
-    (2, "信道复用", "频分复用", "时分复用", "波分复用", "码分复用", "多路复用", "fdm", "tdm", "wdm", "cdm", "cdma"),
+    (2, "信道复用", "频分复用", "时分复用", "波分复用", "码分复用", "多路复用", "频分多址", "时分多址", "码分多址",
+     "码片", "正交码", "fdm", "tdm", "wdm", "cdm", "cdma", "tdma", "fdma"),
     (2, "交换方式", "电路交换", "分组交换", "报文交换"),
     (2, "存储转发", "存储-转发", "收齐整个分组", "完整接收后转发", "接收完整分组"),
+    (3, "介质访问控制", "媒体访问控制", "介质访问", "竞争接入", "随机接入", "随机访问", "随机争用", "多路访问协议"),
+    (3, "以太网帧", "以太帧", "mac帧", "ethernet ii", "ethernet 2", "ethernet帧", "ethertype", "帧类型字段"),
+    (3, "MAC地址", "mac地址表", "物理地址", "源mac", "目的mac", "目标mac", "网卡地址"),
     (3, "CSMA/CD", "csma-cd", "csma cd", "csmacd", "以太网碰撞", "冲突检测", "碰撞检测", "最短帧", "最小帧", "帧最短", "帧最小", "二进制指数退避"),
     (3, "CSMA/CA", "csma-ca", "csma ca", "csmaca", "碰撞避免", "冲突避免", "wifi退避", "隐藏站", "隐蔽站", "rts/cts", "rts", "cts", "802.11", "difs", "sifs"),
-    (3, "CRC循环冗余校验", "循环冗余检验", "循环冗余校验", "生成多项式", "crc"),
+    (3, "CRC循环冗余校验", "循环冗余检验", "循环冗余校验", "生成多项式", "crc", "fcs", "帧校验序列", "帧检验序列"),
     (3, "海明距离", "海明码", "汉明码", "汉明距离", "最小码距", "hamming"),
     (3, "组帧与透明传输", "透明传输", "字节填充", "比特填充", "零比特填充"),
     (3, "停止等待协议", "停等", "停止等待", "停止-等待", "stop-and-wait", "stop and wait"),
@@ -53,6 +60,7 @@ _TERMS = (
     (4, "IP数据报与分片", "ip分片", "ipv4分片", "数据报分片", "数据包分片", "数据包太大", "最大传输单元", "片偏移", "mtu"),
     (4, "IPv4地址与分类", "ipv4地址", "地址分类", "a类地址", "b类地址", "c类地址", "ipv4"),
     (4, "IPv6协议", "ipv6"),
+    (4, "生存时间", "ttl", "hop limit", "hop-limit", "hoplimit", "跳数限制", "跳限", "跳数上限字段"),
     (4, "ARP地址解析", "找mac地址", "知道ip找mac", "ip转mac", "ip查mac", "地址解析协议", "arp"),
     (4, "ICMP控制报文", "网际控制报文", "icmp", "traceroute", "ping"),
     (4, "NAT网络地址转换", "地址转换", "端口映射", "nat", "napt"),
@@ -63,14 +71,15 @@ _TERMS = (
     (5, "TCP拥塞控制", "拥塞窗口", "慢开始", "慢启动", "拥塞避免", "网络太堵", "快恢复", "快速恢复", "cwnd", "ssthresh"),
     (5, "TCP可靠传输", "累计确认", "累积确认", "超时重传", "重传超时", "快重传", "快速重传", "重复确认", "确认号", "序号确认", "丢包重发", "未确认量", "未确认数据"),
     (5, "TCP连接建立", "tcp连接管理", "三次握手", "三次交互", "建立tcp连接", "建立连接", "tcp建连", "握手", "syn"),
-    (5, "TCP连接释放", "四次挥手", "关闭tcp连接", "关闭tcp", "断开连接", "连接终止", "主动关闭", "挥手", "time_wait", "time-wait", "time wait", "timewait", "fin", "msl"),
+    (5, "TCP连接释放", "四次挥手", "关闭tcp连接", "关闭tcp", "断开连接", "连接终止", "主动关闭", "释放连接", "关闭连接", "关连接", "连接关闭", "挥手", "time_wait", "time-wait", "time wait", "timewait", "fin", "msl"),
     (5, "UDP用户数据报协议", "用户数据报协议", "udp"),
     (6, "DNS域名解析", "域名解析", "域名查询", "域名服务器", "域名查ip", "网址怎么变成ip", "递归查询", "迭代查询", "dns"),
     (6, "DHCP动态主机配置", "自动分配ip", "自动获取ip", "动态分配地址", "dhcp"),
     (6, "HTTP超文本传输协议", "http", "https"),
+    (6, "WWW与万维网", "万维网", "浏览器", "网页", "网站", "web页", "web服务器", "www"),
     (6, "HTTP连接复用", "持久连接", "非持久", "http持久", "keep-alive"),
     (6, "HTTP缓存", "协商缓存", "条件请求", "etag", "if-none-match", "if-modified-since", "last-modified"),
-    (6, "电子邮件协议", "邮件协议", "电子邮件", "邮件用户代理", "邮件服务器", "smtp", "pop3", "imap"),
+    (6, "电子邮件协议", "邮件协议", "电子邮件", "邮件用户代理", "邮件服务器", "收邮件", "发邮件", "收取邮件", "发送邮件", "smtp", "pop3", "imap"),
     (6, "FTP文件传输协议", "ftp", "文件传输协议"),
 )
 
@@ -121,6 +130,8 @@ _TOPIC_PATTERNS = (
     (1, "吞吐量与链路瓶颈", re.compile(r"链路.{0,15}带宽.{0,5}(?:瓶颈|最[小低慢])|最[小低慢].{0,10}链路.{0,6}(?:速率|带宽)")),
     (1, "端到端时延", re.compile(r"(?:多段|多跳|逐跳|逐段|端到端).{0,35}(?:时延|延迟|等待时间|传输时间|总时间)")),
     (2, "存储转发", re.compile(r"(?:收完|完整接收|收齐).{0,18}(?:转发|下一段|下一跳)")),
+    (3, "CRC循环冗余校验", re.compile(r"帧.{0,30}(?:尾部校验|帧尾校验|查错|检错)")),
+    (3, "MAC地址", re.compile(r"(?:以太网|以太帧|ethernet|交换机|帧头).{0,30}(?:源|目的|目标)地址")),
     (4, "路由聚合", re.compile(r"(?:路由表|路由项|路由条目).{0,35}(?:合[成为并]|更短.{0,8}前缀)")),
     (4, "子网划分与CIDR", re.compile(r"(?:划分|等分|分成).{0,12}子网")),
 )
@@ -147,6 +158,12 @@ def _tokens(text: str) -> list[str]:
 
 def _concepts(text: str) -> list[tuple[int, str]]:
     concepts = [(chapter, term) for chapter, term, pattern in _LEXICON if pattern.search(text)]
+    # A DNS record's TTL controls caching. It is not a hop count.
+    if (4, "生存时间") in concepts and re.search(r"dns|缓存|域名|资源记录", text) and not re.search(
+            r"数据报|路由器|逐跳|转发|跳数|hop[- ]?limit|traceroute|icmp", text):
+        concepts.remove((4, "生存时间"))
+        if (6, "DNS域名解析") not in concepts and re.search(r"dns|域名|资源记录", text):
+            concepts.append((6, "DNS域名解析"))
     for chapter, term, pattern in _TOPIC_PATTERNS:
         if (chapter, term) not in concepts and pattern.search(text):
             concepts.append((chapter, term))
@@ -179,6 +196,12 @@ class _Query:
 def _rewrite(query: str, year: int | None = None) -> _Query:
     normalized = _normalize(query)
     concepts = _concepts(normalized)
+    # In a congestion-window exercise RTT often labels the horizontal
+    # axis. Keep it as a literal token, without adding a latency intent
+    # unless the user is explicitly asking about time or delay.
+    if (1, "往返时间") in concepts and (5, "TCP拥塞控制") in concepts and not re.search(
+            r"耗时|多久|时间|时延|延迟|测量|估计|估算|(?:需|花|过|等|要)(?:几个|多少个?)rtt", normalized):
+        concepts.remove((1, "往返时间"))
     aliases = tuple(term for _, term in concepts if _normalize(term) not in normalized)[:8]
     expanded = " ".join((normalized, *aliases)).strip()
     chapter_counts = Counter(chapter for chapter, _ in concepts)
@@ -506,7 +529,9 @@ class HybridRetriever:
         dense_rank = self._rank(dense, limit)
         candidates = bm25_rank.keys() | dense_rank.keys()
         scores = {}
-        topic_weight = sum(self._concept_idf.get(term, 0.0) for term in sorted(concepts))
+        weights = {term: self._concept_idf[term] for term in sorted(concepts) if term in self._concept_idf}
+        topic_weight = sum(weights.values())
+        coverage = {}
         for i in candidates:
             if strategy == "hybrid":
                 scores[i] = sum(weight / (60 + ranks[i]) for ranks, weight in
@@ -514,8 +539,9 @@ class HybridRetriever:
                 if self._chapters[i] in rewritten.chapters:
                     scores[i] *= 1.1
                 if topic_weight:
-                    coverage = sum(self._concept_idf.get(term, 0.0) for term in sorted(concepts & self._evidence_concepts[i]))
-                    scores[i] *= 1 + 0.55 * coverage / topic_weight
+                    matched = sum(w for term, w in weights.items() if term in self._evidence_concepts[i])
+                    coverage[i] = matched / topic_weight
+                    scores[i] *= 1 + 0.55 * coverage[i]
             else:
                 scores[i] = (bm25 if strategy == "bm25" else dense)[i]
         ranked = list(self._rank(scores, limit))
@@ -537,6 +563,17 @@ class HybridRetriever:
                     if i not in provisional or prediction >= 0.5
                 }
                 ranked = list(self._rank(final_scores, k))
+                # Intervene only when an apparent match covers none of the
+                # user's topics and a fully grounded alternative exists.
+                # Otherwise even strong, complementary sources can be
+                # displaced merely for covering different parts of a query.
+                if (len(weights) >= 2 and any(coverage[i] == 0 for i in ranked)
+                        and any(coverage[i] == 1 for i in final_scores)):
+                    final_scores = {
+                        i: 0.60 * neural[i] + 0.10 * scores[i] / strongest_fused + 0.30 * coverage[i]
+                        for i in final_scores
+                    }
+                    ranked = list(self._rank(final_scores, k))
             except (RuntimeError, ValueError):
                 ranked = [i for i in ranked if i not in provisional]
                 _LOG.warning("Reranking failed, using fused scores", exc_info=True)
@@ -554,5 +591,6 @@ class HybridRetriever:
                 "dense_score": round(dense[i], 6) if i in dense_rank else None,
                 "fused_score": round(scores[i], 6) if strategy == "hybrid" else None,
                 "rerank_score": round(neural[i], 6) if i in neural else None,
+                "topic_coverage": round(coverage[i], 6) if i in coverage else None,
             })
         return {"query_info": query_info, "results": results}

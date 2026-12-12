@@ -62,7 +62,9 @@ def source_view(doc: dict, hit: dict | None = None) -> dict:
     view = {k: doc[k] for k in public_fields if k in doc}
     if hit is not None:
         view.update(score=hit["score"], channels=hit["channels"])
-        view["ranking"] = {key: hit[key] for key in ("bm25_rank", "dense_rank", "bm25_score", "dense_score", "fused_score", "rerank_score") if key in hit}
+        signals = ("bm25_rank", "dense_rank", "bm25_score", "dense_score",
+                   "fused_score", "rerank_score", "topic_coverage")
+        view["ranking"] = {key: hit[key] for key in signals if key in hit}
     return view
 
 

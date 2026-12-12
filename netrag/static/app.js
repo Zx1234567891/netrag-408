@@ -439,13 +439,23 @@ function showTrace(output, entry) {
     ["章节", info.chapters?.map(i => `第 ${i} 章`).join("、")], ["题号", info.exam_id], ["检索耗时", duration(output.retrieval_ms)]]));
   if (!info.exam_id && output.sources.length) {
     const table = el("table");
-    table.append(el("tr", "", ...["来源", "BM25 排名", "向量排名", "融合分", "重排分"].map(t => el("th", "", t))));
+    const hybrid = entry.strategy === "hybrid";
+    const cols = ["来源", "BM25 排名", "向量排名"];
+    if (hybrid) cols.push("融合分", "重排分", "考点覆盖");
+    cols.push("排序分");
+    table.append(el("tr", "", ...cols.map(t => el("th", "", t))));
     const score = n => Number.isFinite(n) ? n.toFixed(4) : "—";
-    output.sources.forEach(({ranking: d}, i) => {
-      const cells = [`[${i + 1}]`, d.bm25_rank, d.dense_rank, score(d.fused_score), score(d.rerank_score)];
+    output.sources.forEach(({ranking: d, score: finalScore}, i) => {
+      const cells = [`[${i + 1}]`, d.bm25_rank, d.dense_rank];
+      if (hybrid) {
+        const coverage = Number.isFinite(d.topic_coverage) ? Math.round(100 * d.topic_coverage) + "%" : "—";
+        cells.push(score(d.fused_score), score(d.rerank_score), coverage);
+      }
+      cells.push(score(finalScore));
       table.append(el("tr", "", ...cells.map(n => el("td", "", n ?? "—"))));
     });
-    detail.append(el("div", "table-wrap", table), el("small", "", "排名从 1 开始。横线表示未参与该步骤或未进入候选集。分值只用于排序。"));
+    const explanation = hybrid ? "考点覆盖按正文匹配的考点权重计算，较少见的考点权重更高。" : "";
+    detail.append(el("div", "table-wrap", table), el("small", "", explanation + "横线表示该项无数据。分值仅用于排序。"));
   }
   return detail;
 }
