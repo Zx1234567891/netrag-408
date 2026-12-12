@@ -1,0 +1,49 @@
+{
+  "exam_count": 162,
+  "years": [
+    2009,
+    2010,
+    2011,
+    2012,
+    2013,
+    2014,
+    2015,
+    2016,
+    2017,
+    2018,
+    2019,
+    2020,
+    2021,
+    2022,
+    2023,
+    2024,
+    2025,
+    2026
+  ],
+  "concept_count": 60,
+  "exact_matches_by_input": {
+    "id": 162,
+    "natural": 162,
+    "filter": 162
+  },
+  "answer_modes_by_id": {
+    "extractive": 161,
+    "insufficient": 1
+  },
+  "nonempty_fields": {
+    "osi_layer": 162,
+    "tcpip_layer": 162,
+    "tags": 162,
+    "answer": 144,
+    "analysis": 65,
+    "chapter": 162,
+    "options": 144
+  },
+  "quality_flags": {
+    "analysis_trimmed": 2,
+    "analysis_recovered": 8,
+    "analysis_mismatch": 1,
+    "stem_has_image": 16,
+    "source_answer_corrected": 1
+  }
+}

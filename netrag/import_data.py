@@ -122,9 +122,11 @@ def _exam_document(row: dict) -> dict:
     }, label)
 
 
-def import_data(source: Path, output: Path) -> tuple[int, int]:
+def import_data(source: Path, output: Path, *additional: Path) -> tuple[int, int]:
     """Write only normalized network records and return source and exam counts."""
     rows = _read_source(source.resolve())
+    for extra in additional:
+        rows.extend(_read_source(extra.resolve()))
     documents = []
     ids = set()
     for row in rows:
@@ -159,11 +161,11 @@ def import_data(source: Path, output: Path) -> tuple[int, int]:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="在本地导入数据层交付包的计算机网络题库")
-    parser.add_argument("source", type=Path, help="RAR、解压目录或 questions.jsonl")
+    parser.add_argument("source", type=Path, nargs="+", help="一个或多个 RAR、已解压目录或 questions.jsonl")
     parser.add_argument("--output", type=Path, default=Path("local_data"), help="输出目录")
     args = parser.parse_args()
     try:
-        source_count, exam_count = import_data(args.source, args.output)
+        source_count, exam_count = import_data(args.source[0], args.output, *args.source[1:])
     except (OSError, ValueError) as exc:
         parser.exit(1, f"导入失败：{exc}\n")
     print(f"已读取 {source_count} 条题库记录，导入 {exam_count} 道计算机网络真题。")

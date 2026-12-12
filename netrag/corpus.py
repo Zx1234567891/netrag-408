@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 from collections import Counter
 from dataclasses import dataclass
 from pathlib import Path
@@ -73,6 +74,26 @@ def normalize_document(record: dict, label: str) -> dict:
         raise ValueError(f"{label} 的答案和解析应为字符串")
     answer, analysis = answer.strip(), analysis.strip()
     question, chapter = record["question"].strip(), record["chapter"].strip()
+    if kind == "exam":
+        flags = list(record.get("quality_flags", []))
+        # In scanned papers the last option can absorb an answer or the next section.
+        for key, value in options.items():
+            value = re.split(r"\n\s*#?\s*二、综合应用题", value, 1)[0].strip()
+            match = re.search(r"\n\s*解答[：:]\s*([A-D])[。．.]\s*", value)
+            if match:
+                if not analysis and match[1] == answer:
+                    analysis = value[match.end():].strip()
+                    flags.append("analysis_recovered")
+                value = value[:match.start()].strip()
+            options[key] = value
+        trimmed = re.split(r"(?m)^#\s*\d{4}年全国硕士研究生入学统一考试", analysis, 1)[0].strip()
+        if trimmed != analysis:
+            flags.append("analysis_trimmed")
+        if "邻接矩阵" in trimmed and "邻接表" in trimmed and "拓扑序列" in trimmed and "邻接" not in question:
+            trimmed = ""
+            flags.append("analysis_mismatch")
+        analysis = trimmed.removeprefix("：\n").strip()
+        record = {**record, "quality_flags": list(dict.fromkeys(flags))}
     parts = [question, *(f"{key}. {value}" for key, value in options.items())]
     if answer:
         parts.append(f"【答案】{answer}")

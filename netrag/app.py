@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+import re
 from contextlib import asynccontextmanager
 from dataclasses import dataclass
 from pathlib import Path
@@ -45,6 +46,8 @@ def create_service(data_dir: str | Path | None = None, llm_config: ModelConfig |
     corpus = load_corpus(data_dir or os.getenv("NETRAG_DATA_DIR") or None)
     retriever = HybridRetriever(corpus.documents, embedding_model=os.getenv("NETRAG_EMBEDDING_MODEL") or None,
                                 reranker_model=os.getenv("NETRAG_RERANKER_MODEL") or None,
+                                reranker_url=os.getenv("NETRAG_RERANKER_URL") or None,
+                                rerank_k=int(os.getenv("NETRAG_RERANK_K", "8")),
                                 candidate_k=int(os.getenv("NETRAG_CANDIDATE_K", "20")),
                                 bm25_weight=float(os.getenv("NETRAG_BM25_WEIGHT", "1")),
                                 dense_weight=float(os.getenv("NETRAG_DENSE_WEIGHT", "1")),
@@ -55,7 +58,7 @@ def create_service(data_dir: str | Path | None = None, llm_config: ModelConfig |
 
 def source_view(doc: dict, hit: dict | None = None) -> dict:
     public_fields = ("id", "kind", "year", "number", "question", "options", "answer", "analysis", "chapter", "tags",
-                     "osi_layer", "tcpip_layer", "quality_flags", "source_url", "type", "score_points")
+                     "osi_layer", "tcpip_layer", "quality_flags", "source_url", "type", "score_points", "errata")
     view = {k: doc[k] for k in public_fields if k in doc}
     if hit is not None:
         view.update(score=hit["score"], channels=hit["channels"])
@@ -98,11 +101,26 @@ def create_app(data_dir: str | Path | None = None, llm_config: ModelConfig | Non
     def health(request: Request):
         svc: Service = request.app.state.service
         exams = [doc for doc in svc.corpus.documents if doc["kind"] == "exam"]
-        return {"status": "ok", "mode": svc.corpus.mode, "exam_count": len(exams),
+        return {"status": "ok", "version": __version__, "mode": svc.corpus.mode, "exam_count": len(exams),
                 "concept_count": len(svc.corpus.documents) - len(exams), "years": svc.corpus.years,
-                "dense_backend": svc.retriever.dense_backend, "reranker": svc.retriever.reranker_backend,
+                "dense_backend": Path(svc.retriever.dense_backend).name,
+                "reranker": Path(svc.retriever.reranker_backend).name,
                 "vector_index": svc.retriever.vector_index, "tokenizer": svc.retriever.tokenizer_backend,
                 "llm_configured": svc.generator.config.configured}
+
+    @app.get("/api/catalog")
+    def catalog(request: Request):
+        """Small index for browsing. Fetch answers only when a source is opened."""
+        svc: Service = request.app.state.service
+        fields = ("id", "kind", "year", "number", "type", "chapter", "chapter_number", "tags")
+        entries = []
+        for doc in svc.corpus.documents:
+            item = {field: doc[field] for field in fields if field in doc}
+            question = re.sub(r"!\[[^\]]*\]\([^)]+\)", "［题图］", doc["question"])
+            question = re.sub(r"(?is)<table\b.*?</table>", "［表格］", question)
+            item["preview"] = " ".join(question.split())[:180]
+            entries.append(item)
+        return {"items": entries}
 
     @app.get("/api/sources/{source_id}")
     def source(source_id: str, request: Request):
@@ -122,9 +140,15 @@ def create_app(data_dir: str | Path | None = None, llm_config: ModelConfig | Non
         result = svc.retriever.search(query.query, k=3, year=query.year, strategy=query.strategy)
         sources = [source_view(hit["document"], hit) for hit in result["results"]]
         body = {"query_info": result["query_info"], "sources": sources,
+                "retrieval_ms": round((perf_counter() - start) * 1000, 2),
                 "frequency": relevant_frequency(svc.corpus, sources)}
         if ask:
-            answer, mode = svc.generator.answer(query.query, sources, exact=bool(result["query_info"].get("exam_id")))
+            exam_id = result["query_info"].get("exam_id")
+            if exam_id and query.year and not exam_id.startswith(f"{query.year}_"):
+                answer = f"题号中的年份与筛选的 {query.year} 年不一致。请切换年份或选择「全部年份」后重试。"
+                mode = "insufficient"
+            else:
+                answer, mode = svc.generator.answer(query.query, sources, exact=bool(exam_id), started_at=start)
             body.update(answer=answer, mode=mode)
         body["elapsed_ms"] = round((perf_counter() - start) * 1000, 2)
         return body

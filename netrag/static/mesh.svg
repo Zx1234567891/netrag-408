@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="520" height="185" viewBox="0 0 520 185" fill="none">
+<defs>
+  <linearGradient id="face" x2=".75" y2="1"><stop stop-color="#f6ffff"/><stop offset=".54" stop-color="#c6e0ff"/><stop offset="1" stop-color="#85afff"/></linearGradient>
+  <linearGradient id="blue" x2=".92" y2=".35"><stop stop-color="#91cfff"/><stop offset=".45" stop-color="#4e86ff"/><stop offset="1" stop-color="#244ce3"/></linearGradient>
+  <linearGradient id="side"><stop stop-color="#84c3ff"/><stop offset=".475" stop-color="#4475f6"/><stop offset=".53" stop-color="#2348d6"/><stop offset="1" stop-color="#5483fb"/></linearGradient>
+  <linearGradient id="rim"><stop stop-color="white"/><stop offset=".53" stop-color="#d5f9ff"/><stop offset="1" stop-color="white"/></linearGradient>
+  <radialGradient id="glow"><stop stop-color="#6396ff" stop-opacity=".42"/><stop offset="1" stop-color="#afceff" stop-opacity="0"/></radialGradient>
+  <radialGradient id="fade"><stop offset=".48" stop-color="white"/><stop offset="1"/></radialGradient>
+  <mask id="mask"><ellipse cx="269" cy="91" rx="270" ry="100" fill="url(#fade)"/></mask>
+  <pattern id="dots" x="0" y="0" width="22" height="12" patternUnits="userSpaceOnUse">
+    <circle cx="1" cy="1" r="1" fill="#8db7ff"/><circle cx="12" cy="7" r="1" fill="#8db7ff"/>
+  </pattern>
+  <g id="cube" stroke-width=".7" stroke="#ecfbff" stroke-linejoin="round">
+    <path d="M0-16 15-8 0 0-15-8Z" fill="url(#face)"/><path d="M-15-8 0 0v17l-15-8Z" fill="#6296ff"/>
+    <path d="M15-8 0 0v17L15 9Z" fill="#3356df"/>
+  </g>
+  <g id="station"><path d="m-18 1 18-10 18 10-18 10z" stroke="#96bbff" fill="#edf6ff"/><ellipse rx="10" ry="5" stroke="#afc9ff" fill="#fff"/><ellipse rx="5" ry="2.6" fill="#5481ff"/></g>
+  <g id="plate">
+    <path d="M-78 0v10q0 4 6 7l62 32q10 5 20 0l62-32q6-3 6-7V0" fill="url(#side)" stroke="#6186fb"/>
+    <path d="m-72-6 62-32q10-5 20 0L72-6q12 6 0 12L10 38q-10 5-20 0L-72 6q-12-6 0-12Z" fill="url(#face)" stroke="url(#rim)" stroke-width="1.8"/>
+    <path d="m-37 31 14 7" stroke="#8decff" stroke-width="2" stroke-linecap="round"/>
+    <path d="m36 31 3-1.5m3-1.5 3-1.5m3-1.5 3-1.5" stroke="#a4ecff" stroke-width="2.5" stroke-linecap="round"/>
+  </g>
+</defs>
+<ellipse cx="285" cy="120" rx="176" ry="65" fill="url(#glow)"/>
+<g mask="url(#mask)">
+ <path fill="url(#dots)" opacity=".54" d="M0 0h520v185H0z"/>
+ <g stroke="#91b4ff" stroke-linejoin="round" stroke-width="1.2">
+   <path d="M265 103H158l-63 34H25m187-57h-39l-52-28H15m257 51L419 27h80m-172 80h72l48 26h75M206 112l-96 52m190-65h92l54-29h90"/>
+   <path d="M85 24l84 45h98l86 46h37l45 24h70M43 119h55l57-30h72m21 30-54 29h-46l-51 27M325 86l69-37h78" stroke-dasharray="4 4"/>
+ </g>
+</g>
+<use href="#station" x="155" y="101"/><use href="#station" x="395" y="107"/><use href="#station" x="373" y="49"/>
+<use href="#cube" transform="translate(155 73) scale(1.22)"/>
+<use href="#cube" transform="translate(395 83) scale(.94)"/>
+<use href="#cube" transform="translate(373 33) scale(.6)" opacity=".76"/>
+<use href="#cube" transform="translate(93 118) scale(.48)" opacity=".65"/>
+<use href="#cube" transform="translate(446 52) scale(.46)" opacity=".62"/>
+<g transform="translate(278 94)">
+ <use href="#plate" y="15" opacity=".71"/><use href="#plate" y="-7"/>
+ <use href="#plate" y="-31"/>
+ <path d="m-66-31 58-30q8-4 16 0l58 30L8-1q-8 4-16 0Z" fill="url(#blue)" stroke="#eafcff" stroke-width="1.5" stroke-linejoin="round"/>
+ <g stroke="white" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+  <path d="m-27-31 27-13 27 13L0-17Zm0 0h54M0-44v27"/>
+  <g fill="white" stroke="#d5fbff" stroke-width="1.1">
+    <ellipse cx="-27" cy="-31" rx="6" ry="3.3"/><ellipse cx="27" cy="-31" rx="6" ry="3.3"/>
+    <ellipse cy="-44" rx="6" ry="3.3"/><ellipse cy="-17" rx="6" ry="3.3"/><ellipse cy="-31" rx="7" ry="4"/>
+  </g>
+ </g>
+</g>
+<g fill="#719bff" stroke="white" stroke-width="1.5"><circle cx="136" cy="60" r="3.4"/><circle cx="175" cy="148" r="3"/><circle cx="369" cy="115" r="3.2"/><circle cx="426" cy="81" r="3.5"/><circle cx="123" cy="120" r="3"/></g>
+</svg>

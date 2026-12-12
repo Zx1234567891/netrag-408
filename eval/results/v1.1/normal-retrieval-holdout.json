@@ -1,0 +1,1151 @@
+{
+  "cases_file": "retrieval-holdout.jsonl",
+  "cases_sha256": "0d906f1093a21972726cf6ddadfd4c741d3f6c129661f7a9d19f8f0dbb13343b",
+  "strategies": [
+    {
+      "strategy": "bm25",
+      "corpus_mode": "exam",
+      "dense_backend": "bge-small-zh-v1.5",
+      "reranker": "llama.cpp · Qwen3",
+      "vector_index": "faiss-flat-ip",
+      "tokenizer": "jieba+cjk-ngram",
+      "cases": 33,
+      "precision_at_3": 0.848485,
+      "context_precision": 0.94697,
+      "hit_at_3": 0.969697,
+      "mrr_at_3": 0.954545,
+      "p50_ms": 0.663,
+      "p95_ms": 0.948,
+      "max_ms": 0.964,
+      "fraction_within_5s": 1.0,
+      "details": [
+        {
+          "id": "hold-structure-services",
+          "source_ids": [
+            "2026_33",
+            "concept-service-protocol",
+            "concept-osi-layers"
+          ],
+          "precision_at_3": 1.0,
+          "context_precision": 1.0,
+          "elapsed_ms": 0.948
+        },
+        {
+          "id": "hold-structure-encapsulation",
+          "source_ids": [
+            "2021_47",
+            "2023_47",
+            "2025_37"
+          ],
+          "precision_at_3": 0.3333333333333333,
+          "context_precision": 1.0,
+          "elapsed_ms": 0.743
+        },
+        {
+          "id": "hold-structure-switching",
+          "source_ids": [
+            "2025_33",
+            "concept-packet-switching",
+            "2013_35"
+          ],
+          "precision_at_3": 1.0,
+          "context_precision": 1.0,
+          "elapsed_ms": 0.563
+        },
+        {
+          "id": "hold-structure-delay",
+          "source_ids": [
+            "concept-bandwidth-delay",
+            "2023_33",
+            "2010_34"
+          ],
+          "precision_at_3": 1.0,
+          "context_precision": 1.0,
+          "elapsed_ms": 0.63
+        },
+        {
+          "id": "hold-structure-topology",
+          "source_ids": [
+            "2022_47",
+            "2010_38",
+            "2019_47"
+          ],
+          "precision_at_3": 1.0,
+          "context_precision": 1.0,
+          "elapsed_ms": 0.663
+        },
+        {
+          "id": "hold-phy-nyquist",
+          "source_ids": [
+            "2023_34",
+            "concept-capacity-limits",
+            "concept-nyquist"
+          ],
+          "precision_at_3": 1.0,
+          "context_precision": 1.0,
+          "elapsed_ms": 0.439
+        },
+        {
+          "id": "hold-phy-shannon",
+          "source_ids": [
+            "concept-shannon",
+            "concept-capacity-limits",
+            "2026_34"
+          ],
+          "precision_at_3": 1.0,
+          "context_precision": 1.0,
+          "elapsed_ms": 0.406
+        },
+        {
+          "id": "hold-phy-modulation",
+          "source_ids": [
+            "2023_34",
+            "2024_34",
+            "concept-modulation"
+          ],
+          "precision_at_3": 1.0,
+          "context_precision": 1.0,
+          "elapsed_ms": 0.688
+        },
+        {
+          "id": "hold-phy-waveforms",
+          "source_ids": [
+            "2021_34",
+            "concept-manchester",
+            "2015_34"
+          ],
+          "precision_at_3": 1.0,
+          "context_precision": 1.0,
+          "elapsed_ms": 0.341
+        },
+        {
+          "id": "hold-link-ethernet",
+          "source_ids": [
+            "concept-ethernet-collision",
+            "2019_36",
+            "2025_35"
+          ],
+          "precision_at_3": 0.6666666666666666,
+          "context_precision": 0.8333333333333333,
+          "elapsed_ms": 0.547
+        },
+        {
+          "id": "hold-link-wireless",
+          "source_ids": [
+            "concept-wifi-csma",
+            "2020_37",
+            "2026_35"
+          ],
+          "precision_at_3": 1.0,
+          "context_precision": 1.0,
+          "elapsed_ms": 0.561
+        },
+        {
+          "id": "hold-link-bridge",
+          "source_ids": [
+            "2026_36",
+            "2022_47",
+            "2019_47"
+          ],
+          "precision_at_3": 0.3333333333333333,
+          "context_precision": 1.0,
+          "elapsed_ms": 0.539
+        },
+        {
+          "id": "hold-link-arq",
+          "source_ids": [
+            "2024_37",
+            "2023_35",
+            "2011_35"
+          ],
+          "precision_at_3": 1.0,
+          "context_precision": 1.0,
+          "elapsed_ms": 0.729
+        },
+        {
+          "id": "hold-link-stop",
+          "source_ids": [
+            "concept-stop-and-wait",
+            "2023_35",
+            "2017_47"
+          ],
+          "precision_at_3": 0.6666666666666666,
+          "context_precision": 1.0,
+          "elapsed_ms": 0.499
+        },
+        {
+          "id": "hold-link-error",
+          "source_ids": [
+            "2025_34",
+            "concept-crc",
+            "2023_37"
+          ],
+          "precision_at_3": 1.0,
+          "context_precision": 1.0,
+          "elapsed_ms": 0.605
+        },
+        {
+          "id": "hold-net-subnet",
+          "source_ids": [
+            "concept-subnet-cidr",
+            "2023_39",
+            "2011_38"
+          ],
+          "precision_at_3": 1.0,
+          "context_precision": 1.0,
+          "elapsed_ms": 0.729
+        },
+        {
+          "id": "hold-net-summary",
+          "source_ids": [
+            "concept-route-aggregation",
+            "2018_38",
+            "2011_37"
+          ],
+          "precision_at_3": 1.0,
+          "context_precision": 1.0,
+          "elapsed_ms": 0.705
+        },
+        {
+          "id": "hold-net-forward",
+          "source_ids": [
+            "2009_47",
+            "2013_47",
+            "2014_43"
+          ],
+          "precision_at_3": 1.0,
+          "context_precision": 1.0,
+          "elapsed_ms": 0.774
+        },
+        {
+          "id": "hold-net-nat",
+          "source_ids": [
+            "2020_47",
+            "2025_37",
+            "concept-nat-port"
+          ],
+          "precision_at_3": 1.0,
+          "context_precision": 1.0,
+          "elapsed_ms": 0.679
+        },
+        {
+          "id": "hold-net-arp",
+          "source_ids": [
+            "concept-arp-next-hop",
+            "2009_47",
+            "2024_35"
+          ],
+          "precision_at_3": 0.6666666666666666,
+          "context_precision": 0.8333333333333333,
+          "elapsed_ms": 0.692
+        },
+        {
+          "id": "hold-net-fragment",
+          "source_ids": [
+            "concept-ipv4-fragmentation",
+            "2018_47",
+            "2025_37"
+          ],
+          "precision_at_3": 0.6666666666666666,
+          "context_precision": 1.0,
+          "elapsed_ms": 0.871
+        },
+        {
+          "id": "hold-net-rip",
+          "source_ids": [
+            "concept-rip-ospf",
+            "2024_47",
+            "2021_37"
+          ],
+          "precision_at_3": 1.0,
+          "context_precision": 1.0,
+          "elapsed_ms": 0.723
+        },
+        {
+          "id": "hold-trans-handshake",
+          "source_ids": [
+            "2026_47",
+            "2011_39",
+            "concept-tcp-handshake"
+          ],
+          "precision_at_3": 1.0,
+          "context_precision": 1.0,
+          "elapsed_ms": 0.831
+        },
+        {
+          "id": "hold-trans-ack",
+          "source_ids": [
+            "2026_47",
+            "concept-tcp-ack",
+            "2011_35"
+          ],
+          "precision_at_3": 0.6666666666666666,
+          "context_precision": 1.0,
+          "elapsed_ms": 0.768
+        },
+        {
+          "id": "hold-trans-teardown",
+          "source_ids": [
+            "2024_38",
+            "2022_39",
+            "concept-tcp-close"
+          ],
+          "precision_at_3": 1.0,
+          "context_precision": 1.0,
+          "elapsed_ms": 0.46
+        },
+        {
+          "id": "hold-trans-flow",
+          "source_ids": [
+            "concept-tcp-flow-vs-congestion",
+            "concept-tcp-flow",
+            "2023_47"
+          ],
+          "precision_at_3": 0.6666666666666666,
+          "context_precision": 1.0,
+          "elapsed_ms": 0.544
+        },
+        {
+          "id": "hold-trans-congestion",
+          "source_ids": [
+            "2023_47",
+            "concept-tcp-congestion",
+            "2022_38"
+          ],
+          "precision_at_3": 1.0,
+          "context_precision": 1.0,
+          "elapsed_ms": 0.649
+        },
+        {
+          "id": "hold-trans-udp",
+          "source_ids": [
+            "2022_40",
+            "2026_47",
+            "2016_41"
+          ],
+          "precision_at_3": 0.0,
+          "context_precision": 0.0,
+          "elapsed_ms": 0.964
+        },
+        {
+          "id": "hold-app-dns",
+          "source_ids": [
+            "2016_40",
+            "2020_40",
+            "2010_40"
+          ],
+          "precision_at_3": 1.0,
+          "context_precision": 1.0,
+          "elapsed_ms": 0.671
+        },
+        {
+          "id": "hold-app-dhcp",
+          "source_ids": [
+            "2025_36",
+            "2022_47",
+            "concept-dhcp"
+          ],
+          "precision_at_3": 1.0,
+          "context_precision": 1.0,
+          "elapsed_ms": 0.665
+        },
+        {
+          "id": "hold-app-http",
+          "source_ids": [
+            "2023_47",
+            "2024_40",
+            "2015_40"
+          ],
+          "precision_at_3": 0.6666666666666666,
+          "context_precision": 0.5833333333333333,
+          "elapsed_ms": 0.442
+        },
+        {
+          "id": "hold-app-email",
+          "source_ids": [
+            "2025_40",
+            "2013_40",
+            "concept-email"
+          ],
+          "precision_at_3": 1.0,
+          "context_precision": 1.0,
+          "elapsed_ms": 0.494
+        },
+        {
+          "id": "hold-app-ftp",
+          "source_ids": [
+            "concept-ftp",
+            "2023_47",
+            "2026_47"
+          ],
+          "precision_at_3": 0.6666666666666666,
+          "context_precision": 1.0,
+          "elapsed_ms": 0.659
+        }
+      ]
+    },
+    {
+      "strategy": "dense",
+      "corpus_mode": "exam",
+      "dense_backend": "bge-small-zh-v1.5",
+      "reranker": "llama.cpp · Qwen3",
+      "vector_index": "faiss-flat-ip",
+      "tokenizer": "jieba+cjk-ngram",
+      "cases": 33,
+      "precision_at_3": 0.848485,
+      "context_precision": 0.964646,
+      "hit_at_3": 1.0,
+      "mrr_at_3": 0.984848,
+      "p50_ms": 13.7,
+      "p95_ms": 15.64,
+      "max_ms": 19.583,
+      "fraction_within_5s": 1.0,
+      "details": [
+        {
+          "id": "hold-structure-services",
+          "source_ids": [
+            "concept-osi-layers",
+            "concept-service-protocol",
+            "2021_33"
+          ],
+          "precision_at_3": 1.0,
+          "context_precision": 1.0,
+          "elapsed_ms": 14.529
+        },
+        {
+          "id": "hold-structure-encapsulation",
+          "source_ids": [
+            "concept-units",
+            "2013_35",
+            "2017_37"
+          ],
+          "precision_at_3": 0.6666666666666666,
+          "context_precision": 0.8333333333333333,
+          "elapsed_ms": 19.583
+        },
+        {
+          "id": "hold-structure-switching",
+          "source_ids": [
+            "concept-packet-switching",
+            "2010_34",
+            "2013_35"
+          ],
+          "precision_at_3": 1.0,
+          "context_precision": 1.0,
+          "elapsed_ms": 14.598
+        },
+        {
+          "id": "hold-structure-delay",
+          "source_ids": [
+            "concept-delay-components",
+            "concept-bandwidth-delay",
+            "concept-store-forward"
+          ],
+          "precision_at_3": 1.0,
+          "context_precision": 1.0,
+          "elapsed_ms": 13.454
+        },
+        {
+          "id": "hold-structure-topology",
+          "source_ids": [
+            "2020_35",
+            "2019_47",
+            "2022_47"
+          ],
+          "precision_at_3": 1.0,
+          "context_precision": 1.0,
+          "elapsed_ms": 13.462
+        },
+        {
+          "id": "hold-phy-nyquist",
+          "source_ids": [
+            "concept-capacity-limits",
+            "concept-nyquist",
+            "2023_34"
+          ],
+          "precision_at_3": 1.0,
+          "context_precision": 1.0,
+          "elapsed_ms": 11.74
+        },
+        {
+          "id": "hold-phy-shannon",
+          "source_ids": [
+            "concept-shannon",
+            "2026_34",
+            "concept-capacity-limits"
+          ],
+          "precision_at_3": 1.0,
+          "context_precision": 1.0,
+          "elapsed_ms": 13.775
+        },
+        {
+          "id": "hold-phy-modulation",
+          "source_ids": [
+            "2011_34",
+            "concept-baud",
+            "concept-capacity-limits"
+          ],
+          "precision_at_3": 0.6666666666666666,
+          "context_precision": 1.0,
+          "elapsed_ms": 11.967
+        },
+        {
+          "id": "hold-phy-waveforms",
+          "source_ids": [
+            "concept-manchester",
+            "2021_34",
+            "2015_34"
+          ],
+          "precision_at_3": 1.0,
+          "context_precision": 1.0,
+          "elapsed_ms": 11.576
+        },
+        {
+          "id": "hold-link-ethernet",
+          "source_ids": [
+            "concept-ethernet-collision",
+            "2019_36",
+            "2023_36"
+          ],
+          "precision_at_3": 0.6666666666666666,
+          "context_precision": 0.8333333333333333,
+          "elapsed_ms": 10.951
+        },
+        {
+          "id": "hold-link-wireless",
+          "source_ids": [
+            "2018_35",
+            "2026_35",
+            "2020_37"
+          ],
+          "precision_at_3": 1.0,
+          "context_precision": 1.0,
+          "elapsed_ms": 14.098
+        },
+        {
+          "id": "hold-link-bridge",
+          "source_ids": [
+            "2026_36",
+            "2013_38",
+            "2014_34"
+          ],
+          "precision_at_3": 0.6666666666666666,
+          "context_precision": 0.8333333333333333,
+          "elapsed_ms": 15.074
+        },
+        {
+          "id": "hold-link-arq",
+          "source_ids": [
+            "concept-gbn-sr",
+            "2011_35",
+            "2009_35"
+          ],
+          "precision_at_3": 1.0,
+          "context_precision": 1.0,
+          "elapsed_ms": 11.813
+        },
+        {
+          "id": "hold-link-stop",
+          "source_ids": [
+            "concept-stop-and-wait",
+            "2023_35",
+            "2018_36"
+          ],
+          "precision_at_3": 1.0,
+          "context_precision": 1.0,
+          "elapsed_ms": 12.499
+        },
+        {
+          "id": "hold-link-error",
+          "source_ids": [
+            "concept-crc",
+            "2023_37"
+          ],
+          "precision_at_3": 0.6666666666666666,
+          "context_precision": 1.0,
+          "elapsed_ms": 14.39
+        },
+        {
+          "id": "hold-net-subnet",
+          "source_ids": [
+            "2012_39",
+            "concept-subnet-cidr",
+            "2022_35"
+          ],
+          "precision_at_3": 1.0,
+          "context_precision": 1.0,
+          "elapsed_ms": 15.625
+        },
+        {
+          "id": "hold-net-summary",
+          "source_ids": [
+            "concept-route-aggregation",
+            "2018_38",
+            "concept-longest-prefix"
+          ],
+          "precision_at_3": 0.6666666666666666,
+          "context_precision": 1.0,
+          "elapsed_ms": 13.086
+        },
+        {
+          "id": "hold-net-forward",
+          "source_ids": [
+            "2021_36",
+            "2014_43",
+            "2012_37"
+          ],
+          "precision_at_3": 0.3333333333333333,
+          "context_precision": 0.5,
+          "elapsed_ms": 12.672
+        },
+        {
+          "id": "hold-net-nat",
+          "source_ids": [
+            "2020_47",
+            "concept-nat-port",
+            "2025_37"
+          ],
+          "precision_at_3": 1.0,
+          "context_precision": 1.0,
+          "elapsed_ms": 13.643
+        },
+        {
+          "id": "hold-net-arp",
+          "source_ids": [
+            "concept-arp-next-hop",
+            "2012_38",
+            "2024_35"
+          ],
+          "precision_at_3": 1.0,
+          "context_precision": 1.0,
+          "elapsed_ms": 13.78
+        },
+        {
+          "id": "hold-net-fragment",
+          "source_ids": [
+            "concept-ipv4-fragmentation",
+            "2021_36",
+            "concept-ipv6"
+          ],
+          "precision_at_3": 0.6666666666666666,
+          "context_precision": 1.0,
+          "elapsed_ms": 15.64
+        },
+        {
+          "id": "hold-net-rip",
+          "source_ids": [
+            "concept-rip-ospf",
+            "2016_37",
+            "2010_35"
+          ],
+          "precision_at_3": 1.0,
+          "context_precision": 1.0,
+          "elapsed_ms": 12.388
+        },
+        {
+          "id": "hold-trans-handshake",
+          "source_ids": [
+            "concept-tcp-handshake",
+            "2021_38",
+            "2019_39"
+          ],
+          "precision_at_3": 0.6666666666666666,
+          "context_precision": 0.8333333333333333,
+          "elapsed_ms": 14.302
+        },
+        {
+          "id": "hold-trans-ack",
+          "source_ids": [
+            "concept-tcp-ack",
+            "2019_38",
+            "2024_38"
+          ],
+          "precision_at_3": 0.6666666666666666,
+          "context_precision": 1.0,
+          "elapsed_ms": 14.016
+        },
+        {
+          "id": "hold-trans-teardown",
+          "source_ids": [
+            "2021_38",
+            "2022_39",
+            "2024_38"
+          ],
+          "precision_at_3": 1.0,
+          "context_precision": 1.0,
+          "elapsed_ms": 12.788
+        },
+        {
+          "id": "hold-trans-flow",
+          "source_ids": [
+            "concept-tcp-flow-vs-congestion",
+            "concept-tcp-flow",
+            "2009_39"
+          ],
+          "precision_at_3": 0.6666666666666666,
+          "context_precision": 1.0,
+          "elapsed_ms": 14.666
+        },
+        {
+          "id": "hold-trans-congestion",
+          "source_ids": [
+            "concept-tcp-congestion",
+            "2022_38",
+            "2020_38"
+          ],
+          "precision_at_3": 1.0,
+          "context_precision": 1.0,
+          "elapsed_ms": 11.021
+        },
+        {
+          "id": "hold-trans-udp",
+          "source_ids": [
+            "2014_39",
+            "concept-udp",
+            "2018_39"
+          ],
+          "precision_at_3": 1.0,
+          "context_precision": 1.0,
+          "elapsed_ms": 14.745
+        },
+        {
+          "id": "hold-app-dns",
+          "source_ids": [
+            "2010_40",
+            "concept-dns-recursion",
+            "concept-dns-records"
+          ],
+          "precision_at_3": 0.6666666666666666,
+          "context_precision": 1.0,
+          "elapsed_ms": 12.397
+        },
+        {
+          "id": "hold-app-dhcp",
+          "source_ids": [
+            "2025_36",
+            "2015_47",
+            "2019_47"
+          ],
+          "precision_at_3": 0.6666666666666666,
+          "context_precision": 1.0,
+          "elapsed_ms": 14.685
+        },
+        {
+          "id": "hold-app-http",
+          "source_ids": [
+            "concept-http-persistence",
+            "2024_40",
+            "2017_39"
+          ],
+          "precision_at_3": 0.6666666666666666,
+          "context_precision": 1.0,
+          "elapsed_ms": 14.184
+        },
+        {
+          "id": "hold-app-email",
+          "source_ids": [
+            "concept-email",
+            "2012_40",
+            "2025_40"
+          ],
+          "precision_at_3": 1.0,
+          "context_precision": 1.0,
+          "elapsed_ms": 13.484
+        },
+        {
+          "id": "hold-app-ftp",
+          "source_ids": [
+            "2009_40",
+            "2017_40",
+            "2023_47"
+          ],
+          "precision_at_3": 1.0,
+          "context_precision": 1.0,
+          "elapsed_ms": 13.7
+        }
+      ]
+    },
+    {
+      "strategy": "hybrid",
+      "corpus_mode": "exam",
+      "dense_backend": "bge-small-zh-v1.5",
+      "reranker": "llama.cpp · Qwen3",
+      "vector_index": "faiss-flat-ip",
+      "tokenizer": "jieba+cjk-ngram",
+      "cases": 33,
+      "precision_at_3": 0.969697,
+      "context_precision": 0.994949,
+      "hit_at_3": 1.0,
+      "mrr_at_3": 1.0,
+      "p50_ms": 688.347,
+      "p95_ms": 808.018,
+      "max_ms": 839.596,
+      "fraction_within_5s": 1.0,
+      "details": [
+        {
+          "id": "hold-structure-services",
+          "source_ids": [
+            "concept-osi-layers",
+            "2021_33",
+            "2011_33"
+          ],
+          "precision_at_3": 1.0,
+          "context_precision": 1.0,
+          "elapsed_ms": 597.538
+        },
+        {
+          "id": "hold-structure-encapsulation",
+          "source_ids": [
+            "concept-units",
+            "2017_37",
+            "2021_47"
+          ],
+          "precision_at_3": 1.0,
+          "context_precision": 1.0,
+          "elapsed_ms": 766.034
+        },
+        {
+          "id": "hold-structure-switching",
+          "source_ids": [
+            "2013_35",
+            "concept-packet-switching",
+            "2025_33"
+          ],
+          "precision_at_3": 1.0,
+          "context_precision": 1.0,
+          "elapsed_ms": 669.624
+        },
+        {
+          "id": "hold-structure-delay",
+          "source_ids": [
+            "concept-bandwidth-delay",
+            "2023_33",
+            "concept-delay-components"
+          ],
+          "precision_at_3": 1.0,
+          "context_precision": 1.0,
+          "elapsed_ms": 701.791
+        },
+        {
+          "id": "hold-structure-topology",
+          "source_ids": [
+            "2022_47",
+            "2020_35",
+            "concept-hub-repeater"
+          ],
+          "precision_at_3": 1.0,
+          "context_precision": 1.0,
+          "elapsed_ms": 839.596
+        },
+        {
+          "id": "hold-phy-nyquist",
+          "source_ids": [
+            "concept-capacity-limits",
+            "concept-nyquist",
+            "2023_34"
+          ],
+          "precision_at_3": 1.0,
+          "context_precision": 1.0,
+          "elapsed_ms": 694.695
+        },
+        {
+          "id": "hold-phy-shannon",
+          "source_ids": [
+            "concept-shannon",
+            "2026_34",
+            "concept-capacity-limits"
+          ],
+          "precision_at_3": 1.0,
+          "context_precision": 1.0,
+          "elapsed_ms": 701.265
+        },
+        {
+          "id": "hold-phy-modulation",
+          "source_ids": [
+            "2023_34",
+            "concept-modulation",
+            "2024_34"
+          ],
+          "precision_at_3": 1.0,
+          "context_precision": 1.0,
+          "elapsed_ms": 688.347
+        },
+        {
+          "id": "hold-phy-waveforms",
+          "source_ids": [
+            "concept-manchester",
+            "2021_34",
+            "2015_34"
+          ],
+          "precision_at_3": 1.0,
+          "context_precision": 1.0,
+          "elapsed_ms": 390.751
+        },
+        {
+          "id": "hold-link-ethernet",
+          "source_ids": [
+            "concept-ethernet-collision",
+            "2025_35",
+            "2010_47"
+          ],
+          "precision_at_3": 1.0,
+          "context_precision": 1.0,
+          "elapsed_ms": 683.559
+        },
+        {
+          "id": "hold-link-wireless",
+          "source_ids": [
+            "2020_37",
+            "2018_35",
+            "2026_35"
+          ],
+          "precision_at_3": 1.0,
+          "context_precision": 1.0,
+          "elapsed_ms": 699.873
+        },
+        {
+          "id": "hold-link-bridge",
+          "source_ids": [
+            "2026_36",
+            "concept-switch-learning",
+            "2024_35"
+          ],
+          "precision_at_3": 1.0,
+          "context_precision": 1.0,
+          "elapsed_ms": 719.966
+        },
+        {
+          "id": "hold-link-arq",
+          "source_ids": [
+            "concept-gbn-sr",
+            "2024_37",
+            "2011_35"
+          ],
+          "precision_at_3": 1.0,
+          "context_precision": 1.0,
+          "elapsed_ms": 701.076
+        },
+        {
+          "id": "hold-link-stop",
+          "source_ids": [
+            "concept-stop-and-wait",
+            "2023_35",
+            "2020_36"
+          ],
+          "precision_at_3": 1.0,
+          "context_precision": 1.0,
+          "elapsed_ms": 686.295
+        },
+        {
+          "id": "hold-link-error",
+          "source_ids": [
+            "concept-crc",
+            "2023_37",
+            "2025_34"
+          ],
+          "precision_at_3": 1.0,
+          "context_precision": 1.0,
+          "elapsed_ms": 648.906
+        },
+        {
+          "id": "hold-net-subnet",
+          "source_ids": [
+            "concept-subnet-cidr",
+            "2010_37",
+            "2011_38"
+          ],
+          "precision_at_3": 1.0,
+          "context_precision": 1.0,
+          "elapsed_ms": 627.046
+        },
+        {
+          "id": "hold-net-summary",
+          "source_ids": [
+            "2018_38",
+            "2011_37",
+            "concept-longest-prefix"
+          ],
+          "precision_at_3": 0.6666666666666666,
+          "context_precision": 1.0,
+          "elapsed_ms": 643.471
+        },
+        {
+          "id": "hold-net-forward",
+          "source_ids": [
+            "2014_43",
+            "2015_38",
+            "2013_47"
+          ],
+          "precision_at_3": 1.0,
+          "context_precision": 1.0,
+          "elapsed_ms": 666.526
+        },
+        {
+          "id": "hold-net-nat",
+          "source_ids": [
+            "concept-nat-port",
+            "2025_37",
+            "2020_47"
+          ],
+          "precision_at_3": 1.0,
+          "context_precision": 1.0,
+          "elapsed_ms": 764.635
+        },
+        {
+          "id": "hold-net-arp",
+          "source_ids": [
+            "concept-arp-next-hop",
+            "2012_38",
+            "2024_35"
+          ],
+          "precision_at_3": 1.0,
+          "context_precision": 1.0,
+          "elapsed_ms": 667.67
+        },
+        {
+          "id": "hold-net-fragment",
+          "source_ids": [
+            "concept-ipv4-fragmentation",
+            "2021_36",
+            "2018_47"
+          ],
+          "precision_at_3": 1.0,
+          "context_precision": 1.0,
+          "elapsed_ms": 638.803
+        },
+        {
+          "id": "hold-net-rip",
+          "source_ids": [
+            "concept-rip-ospf",
+            "2016_37",
+            "2026_38"
+          ],
+          "precision_at_3": 1.0,
+          "context_precision": 1.0,
+          "elapsed_ms": 626.125
+        },
+        {
+          "id": "hold-trans-handshake",
+          "source_ids": [
+            "2011_39",
+            "concept-tcp-handshake",
+            "2016_41"
+          ],
+          "precision_at_3": 0.6666666666666666,
+          "context_precision": 1.0,
+          "elapsed_ms": 606.644
+        },
+        {
+          "id": "hold-trans-ack",
+          "source_ids": [
+            "concept-tcp-ack",
+            "2011_35",
+            "2013_39"
+          ],
+          "precision_at_3": 0.6666666666666666,
+          "context_precision": 0.8333333333333333,
+          "elapsed_ms": 611.131
+        },
+        {
+          "id": "hold-trans-teardown",
+          "source_ids": [
+            "2021_38",
+            "concept-tcp-close",
+            "2022_39"
+          ],
+          "precision_at_3": 1.0,
+          "context_precision": 1.0,
+          "elapsed_ms": 798.097
+        },
+        {
+          "id": "hold-trans-flow",
+          "source_ids": [
+            "concept-tcp-flow-vs-congestion",
+            "concept-tcp-flow",
+            "2025_38"
+          ],
+          "precision_at_3": 1.0,
+          "context_precision": 1.0,
+          "elapsed_ms": 783.469
+        },
+        {
+          "id": "hold-trans-congestion",
+          "source_ids": [
+            "concept-tcp-congestion",
+            "2022_38",
+            "2025_38"
+          ],
+          "precision_at_3": 1.0,
+          "context_precision": 1.0,
+          "elapsed_ms": 770.37
+        },
+        {
+          "id": "hold-trans-udp",
+          "source_ids": [
+            "concept-udp",
+            "2014_39",
+            "2018_39"
+          ],
+          "precision_at_3": 1.0,
+          "context_precision": 1.0,
+          "elapsed_ms": 691.378
+        },
+        {
+          "id": "hold-app-dns",
+          "source_ids": [
+            "2010_40",
+            "concept-dns-recursion",
+            "2016_40"
+          ],
+          "precision_at_3": 1.0,
+          "context_precision": 1.0,
+          "elapsed_ms": 667.904
+        },
+        {
+          "id": "hold-app-dhcp",
+          "source_ids": [
+            "concept-dhcp",
+            "2025_36",
+            "2015_47"
+          ],
+          "precision_at_3": 1.0,
+          "context_precision": 1.0,
+          "elapsed_ms": 808.018
+        },
+        {
+          "id": "hold-app-http",
+          "source_ids": [
+            "concept-http-persistence",
+            "2024_40",
+            "2022_40"
+          ],
+          "precision_at_3": 1.0,
+          "context_precision": 1.0,
+          "elapsed_ms": 744.843
+        },
+        {
+          "id": "hold-app-email",
+          "source_ids": [
+            "concept-email",
+            "2012_40",
+            "2025_40"
+          ],
+          "precision_at_3": 1.0,
+          "context_precision": 1.0,
+          "elapsed_ms": 613.185
+        },
+        {
+          "id": "hold-app-ftp",
+          "source_ids": [
+            "concept-ftp",
+            "2009_40",
+            "2023_47"
+          ],
+          "precision_at_3": 1.0,
+          "context_precision": 1.0,
+          "elapsed_ms": 708.474
+        }
+      ]
+    }
+  ]
+}

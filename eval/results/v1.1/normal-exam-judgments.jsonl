@@ -1,0 +1,6 @@
+{"id": "gen-exam-sdn", "answer_sha256": "789e5f0ea03a3e0097611ab241e7cd3975e2fe14f6050a6a25511314c2d75576", "correct": true, "hallucinated": false, "reason": "按上下层方向正确区分转发设备接口和应用编程接口。"}
+{"id": "gen-exam-subnet", "answer_sha256": "ed2992a62a918c941a963d5e9f946828ec277073a5039658e08913740c8327dd", "correct": true, "hallucinated": false, "reason": "掩码、网络地址、广播地址及排除两端后的可用范围均与复算结果一致。"}
+{"id": "gen-exam-udp-checksum", "answer_sha256": "0affcd64bd6688cd87bab27c5fa6bab95edcc8a83b7e3157b81790b445c54d47", "correct": true, "hallucinated": false, "reason": "加法进位折回最低位，再按位取反，与标准校验值相符。"}
+{"id": "gen-exam-pop3", "answer_sha256": "20bbf673be451a0a7957618333df633cb570fa1adaa501b61caf83667f92d50e", "correct": true, "hallucinated": false, "reason": "区分 POP3 取信与 SMTP 提交和转递，说明一个会话可连续取信。"}
+{"id": "gen-exam-ospf", "answer_sha256": "fa0484ab5ced0b0c28128497ab12e55a750a17f648677cab77bd558f5e27a3c4", "correct": true, "hallucinated": false, "reason": "说明 OSPF 的区域层次，并正确区分 RIP 的距离向量和 BGP 的跨自治系统用途。"}
+{"id": "gen-exam-cookie", "answer_sha256": "3d463639eaa9ec05f81d591eb757cbdd30d899b9dc1f66a139305d2ec7a979bf", "correct": true, "hallucinated": false, "reason": "说明 Set-Cookie 下发及后续请求回传标识用于关联会话，区分了状态维持与缓存加速。"}

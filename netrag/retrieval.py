@@ -7,9 +7,12 @@ import math
 import re
 import unicodedata
 from collections import Counter, defaultdict
-from collections.abc import Mapping
+from collections.abc import Mapping, Set
 from dataclasses import dataclass
+from functools import lru_cache
 from typing import Any
+
+import httpx
 
 
 BGE_EMBEDDING = "BAAI/bge-small-zh-v1.5"
@@ -24,28 +27,30 @@ _TERMS = (
     (1, "TCP/IP体系结构", "四层模型", "五层模型", "TCP/IP模型", "协议栈", "tcp/ip"),
     (1, "协议与服务", "协议与接口", "服务访问点", "网络协议"),
     (1, "吞吐量与链路瓶颈", "吞吐量", "链路瓶颈", "瓶颈带宽", "路径带宽", "最慢链路", "最低链路速率"),
-    (1, "时延带宽积", "时延和带宽的乘积", "带宽时延积"),
+    (1, "时延带宽积", "时延和带宽的乘积", "带宽时延积", "带宽延迟积", "bdp"),
+    (1, "封装与解封装", "数据封装", "协议封装", "逐层封装", "解封装", "协议数据单元", "pdu"),
     (1, "端到端时延", "发送时延", "传播时延", "传输时延", "排队时延", "处理时延", "端到端延迟", "传播延时", "发送延迟"),
-    (2, "奈奎斯特定理", "奈氏准则", "奈奎斯特", "nyquist", "无噪声", "没有噪声", "无码间串扰"),
-    (2, "香农定理", "香农公式", "shannon", "信噪比", "信号与噪声功率", "信号和噪声功率", "噪声功率比", "s/n", "snr"),
+    (2, "奈奎斯特定理", "奈氏准则", "奈氏定理", "奈奎斯特", "nyquist", "无噪声", "没有噪声", "无码间串扰"),
+    (2, "香农定理", "香农公式", "香农极限", "香农容量", "香农信道容量", "shannon", "信噪比", "信号与噪声功率", "信号和噪声功率", "噪声功率比", "s/n", "snr"),
     (2, "码元与比特速率", "码元", "符号速率", "比特率", "波特", "多电平", "多相位", "调制",
      "幅移键控", "频移键控", "相移键控", "正交振幅调制", "qam", "ask", "fsk", "psk"),
     (2, "曼彻斯特编码", "曼彻斯特", "manchester"),
-    (2, "信道复用", "频分复用", "时分复用", "波分复用", "码分复用", "cdma"),
+    (2, "信道复用", "频分复用", "时分复用", "波分复用", "码分复用", "多路复用", "fdm", "tdm", "wdm", "cdm", "cdma"),
     (2, "交换方式", "电路交换", "分组交换", "报文交换"),
     (2, "存储转发", "存储-转发", "收齐整个分组", "完整接收后转发", "接收完整分组"),
-    (3, "CSMA/CD", "以太网碰撞", "冲突检测", "碰撞检测", "最短帧", "最小帧", "帧最短", "帧最小", "二进制指数退避"),
-    (3, "CSMA/CA", "碰撞避免", "wifi退避", "隐藏站", "隐蔽站", "rts/cts", "rts", "cts", "802.11", "difs", "sifs"),
+    (3, "CSMA/CD", "csma-cd", "csma cd", "csmacd", "以太网碰撞", "冲突检测", "碰撞检测", "最短帧", "最小帧", "帧最短", "帧最小", "二进制指数退避"),
+    (3, "CSMA/CA", "csma-ca", "csma ca", "csmaca", "碰撞避免", "冲突避免", "wifi退避", "隐藏站", "隐蔽站", "rts/cts", "rts", "cts", "802.11", "difs", "sifs"),
     (3, "CRC循环冗余校验", "循环冗余检验", "循环冗余校验", "生成多项式", "crc"),
     (3, "海明距离", "海明码", "汉明码", "汉明距离", "最小码距", "hamming"),
     (3, "组帧与透明传输", "透明传输", "字节填充", "比特填充", "零比特填充"),
-    (3, "数据链路层滑动窗口", "后退n帧", "回退n帧", "回退n", "选择重传", "gbn", "go-back-n"),
+    (3, "停止等待协议", "停等", "停止等待", "停止-等待", "stop-and-wait", "stop and wait"),
+    (3, "数据链路层滑动窗口", "后退n帧", "回退n帧", "回退n", "选择重传", "选择性重传", "gbn", "go-back-n", "go back n", "selective repeat", "sr"),
     (3, "以太网交换机", "交换机自学习", "mac地址表", "mac表", "交换机转发表", "二层交换机", "未知单播", "未知目的地址", "泛洪"),
     (3, "虚拟局域网", "vlan", "802.1q"),
-    (4, "子网划分与CIDR", "子网掩码", "子网划分", "无类域间路由", "地址块", "网络号", "网络地址", "网段起始地址", "主机位", "主机数", "cidr", "vlsm"),
+    (4, "子网划分与CIDR", "子网掩码", "子网划分", "划分子网", "无类域间路由", "无分类域间路由", "地址块", "网络号", "网络地址", "网段起始地址", "主机位", "主机数", "点分十进制掩码", "cidr", "vlsm"),
     (4, "路由聚合", "路由汇总", "超网", "前缀聚合", "合并网段", "合并前缀", "地址聚合", "路由摘要"),
     (4, "最长前缀匹配", "最长匹配", "最长网络前缀", "最长匹配原则"),
-    (4, "IP数据报与分片", "ip分片", "数据报分片", "数据包太大", "最大传输单元", "片偏移", "mtu"),
+    (4, "IP数据报与分片", "ip分片", "ipv4分片", "数据报分片", "数据包分片", "数据包太大", "最大传输单元", "片偏移", "mtu"),
     (4, "IPv4地址与分类", "ipv4地址", "地址分类", "a类地址", "b类地址", "c类地址", "ipv4"),
     (4, "IPv6协议", "ipv6"),
     (4, "ARP地址解析", "找mac地址", "知道ip找mac", "ip转mac", "ip查mac", "地址解析协议", "arp"),
@@ -54,16 +59,17 @@ _TERMS = (
     (4, "RIP距离向量路由", "距离向量", "跳数", "rip"),
     (4, "OSPF链路状态路由", "链路状态", "开放最短路径优先", "ospf"),
     (4, "BGP边界网关协议", "自治系统间路由", "路径向量", "bgp"),
-    (5, "TCP流量控制", "接收窗口", "接收方窗口", "接收方限速", "接收缓冲区", "零窗口", "rwnd", "win"),
-    (5, "TCP拥塞控制", "拥塞窗口", "慢开始", "慢启动", "拥塞避免", "网络太堵", "快恢复", "cwnd", "ssthresh"),
-    (5, "TCP可靠传输", "累计确认", "累积确认", "超时重传", "重传超时", "快重传", "重复确认", "确认号", "序号确认", "丢包重发", "未确认量", "未确认数据"),
-    (5, "TCP连接建立", "tcp连接管理", "三次握手", "三次交互", "建立tcp连接", "建立连接", "握手", "syn"),
-    (5, "TCP连接释放", "四次挥手", "关闭tcp连接", "关闭tcp", "断开连接", "连接终止", "主动关闭", "挥手", "time_wait", "fin", "msl"),
+    (5, "TCP流量控制", "接收窗口", "接收方窗口", "通告窗口", "接收方限速", "接收缓冲区", "零窗口", "rwnd", "rcwnd", "win"),
+    (5, "TCP拥塞控制", "拥塞窗口", "慢开始", "慢启动", "拥塞避免", "网络太堵", "快恢复", "快速恢复", "cwnd", "ssthresh"),
+    (5, "TCP可靠传输", "累计确认", "累积确认", "超时重传", "重传超时", "快重传", "快速重传", "重复确认", "确认号", "序号确认", "丢包重发", "未确认量", "未确认数据"),
+    (5, "TCP连接建立", "tcp连接管理", "三次握手", "三次交互", "建立tcp连接", "建立连接", "tcp建连", "握手", "syn"),
+    (5, "TCP连接释放", "四次挥手", "关闭tcp连接", "关闭tcp", "断开连接", "连接终止", "主动关闭", "挥手", "time_wait", "time-wait", "time wait", "timewait", "fin", "msl"),
     (5, "UDP用户数据报协议", "用户数据报协议", "udp"),
     (6, "DNS域名解析", "域名解析", "域名查询", "域名服务器", "域名查ip", "网址怎么变成ip", "递归查询", "迭代查询", "dns"),
     (6, "DHCP动态主机配置", "自动分配ip", "自动获取ip", "动态分配地址", "dhcp"),
     (6, "HTTP超文本传输协议", "http", "https"),
     (6, "HTTP连接复用", "持久连接", "非持久", "http持久", "keep-alive"),
+    (6, "HTTP缓存", "协商缓存", "条件请求", "etag", "if-none-match", "if-modified-since", "last-modified"),
     (6, "电子邮件协议", "邮件协议", "电子邮件", "邮件用户代理", "邮件服务器", "smtp", "pop3", "imap"),
     (6, "FTP文件传输协议", "ftp", "文件传输协议"),
 )
@@ -72,7 +78,11 @@ _CJK = r"\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff"
 _PARTS = re.compile(rf"[{_CJK}]+|[a-z][a-z0-9]*(?:[._/-][a-z0-9]+)*|\d+(?:\.\d+)*(?:/\d+)?")
 _CJK_CHAR = re.compile(rf"[{_CJK}]")
 _STOP = frozenset("什么 如何 怎样 怎么 哪些 是否 为什么 多少 下面 下列 关于 计算 说明 以下 有关 分别 试问 答案 解析 考研 真题 请问 参考 第几 这一 一个 两个 这个 那个 可以 能否 该题 408 what how why which a an the of to in for and or is be".split())
-_EXAM_ID = re.compile(r"(?<!\d)((?:19|20)\d{2})\s*(?:[_-]\s*([1-9]\d?)(?![0-9a-z])|年?\s*(?:考研\s*)?(?:408\s*)?(?:真题\s*)?(?:第\s*)?([1-9]\d?)\s*(?:题|问))")
+_EXAM_ID = re.compile(
+    r"(?<!\d)((?:19|20)\d{2})\s*(?:[_-]\s*([1-9]\d?)(?![0-9a-z]|-\d)"
+    r"|年?\s*(?:(?:考研|408|真题|计算机网络|计网)\s*){0,5}(?:第\s*)?([1-9]\d?)\s*(?:题|问))"
+)
+_QUESTION_NUMBER = re.compile(r"(?:第\s*)?([1-9]\d?)\s*题[?。!]?|#?\s*([1-9]\d?)")
 _CHAPTERS = {
     1: ("计算机网络体系结构", "计算机网络概述", "网络体系结构", "网络概述"),
     2: ("物理层",),
@@ -112,6 +122,7 @@ _TOPIC_PATTERNS = (
     (1, "端到端时延", re.compile(r"(?:多段|多跳|逐跳|逐段|端到端).{0,35}(?:时延|延迟|等待时间|传输时间|总时间)")),
     (2, "存储转发", re.compile(r"(?:收完|完整接收|收齐).{0,18}(?:转发|下一段|下一跳)")),
     (4, "路由聚合", re.compile(r"(?:路由表|路由项|路由条目).{0,35}(?:合[成为并]|更短.{0,8}前缀)")),
+    (4, "子网划分与CIDR", re.compile(r"(?:划分|等分|分成).{0,12}子网")),
 )
 
 
@@ -139,7 +150,7 @@ def _concepts(text: str) -> list[tuple[int, str]]:
     for chapter, term, pattern in _TOPIC_PATTERNS:
         if (chapter, term) not in concepts and pattern.search(text):
             concepts.append((chapter, term))
-    if "滑动窗口" in text:
+    if "滑动窗口" in text or "滑窗" in text:
         for chapter, term, context in _WINDOW_CONTEXT:
             if (chapter, term) not in concepts and context.search(text):
                 concepts.append((chapter, term))
@@ -152,6 +163,7 @@ class _Query:
     expanded: str
     aliases: tuple[str, ...]
     chapters: frozenset[int]
+    concepts: frozenset[str]
     exam_id: str | None
 
     def as_dict(self) -> dict[str, Any]:
@@ -164,7 +176,7 @@ class _Query:
         }
 
 
-def _rewrite(query: str) -> _Query:
+def _rewrite(query: str, year: int | None = None) -> _Query:
     normalized = _normalize(query)
     concepts = _concepts(normalized)
     aliases = tuple(term for _, term in concepts if _normalize(term) not in normalized)[:8]
@@ -174,12 +186,16 @@ def _rewrite(query: str) -> _Query:
     chapters = frozenset(chapter for chapter, count in chapter_counts.items() if count == peak)
     exam = _EXAM_ID.search(normalized)
     exam_id = f"{exam[1]}_{int(exam[2] or exam[3])}" if exam else None
-    return _Query(normalized, expanded, aliases, chapters, exam_id)
+    # Only a stand-alone question number can borrow the year filter. In
+    # particular, an explicit year must not be replaced when the two conflict.
+    if year is not None and not exam and (number := _QUESTION_NUMBER.fullmatch(normalized)):
+        exam_id = f"{year}_{number[1] or number[2]}"
+    return _Query(normalized, expanded, aliases, chapters, frozenset(term for _, term in concepts), exam_id)
 
 
-def rewrite_query(query: str) -> dict[str, Any]:
+def rewrite_query(query: str, *, year: int | None = None) -> dict[str, Any]:
     """Expose the same rewrite used in retrieval for evaluation and UI inspection."""
-    return _rewrite(query).as_dict()
+    return _rewrite(query, year).as_dict()
 
 
 def _chapter_number(chapter: str) -> int | None:
@@ -211,12 +227,68 @@ def _document_fields(document: dict) -> tuple[str, str, str]:
     return primary, evidence, _clean_field(distractors)
 
 
+def _rerank_text(document: dict) -> str:
+    """Prioritize the stem and correct answer over broad, sometimes noisy tags."""
+    question = _clean_field(document.get("question") or document.get("text") or "")
+    answer = document.get("answer") or ""
+    correct = _clean_field((document.get("options") or {}).get(answer, answer))
+    analysis = _clean_field(document.get("analysis") or "")
+    tags = "、".join(document.get("tags") or [])
+    return f"{question}\n{correct}\n{analysis}\n考点：{tags}"
+
+
+class _HttpReranker:
+    """Opt-in llama.cpp endpoint. Send only the query and shortlisted passages."""
+
+    def __init__(self, address: str) -> None:
+        try:
+            url = httpx.URL(address.strip())
+        except httpx.InvalidURL:
+            raise ValueError("Invalid reranker_url") from None
+        if (url.scheme not in {"http", "https"} or not url.host or url.userinfo
+                or url.query or url.fragment):
+            raise ValueError("reranker_url must be an HTTP(S) URL without credentials, query or fragment")
+        self.url = url.copy_with(path="/reranking") if url.path == "/" else url
+
+    def predict(self, pairs: list[tuple[str, str]], **kwargs) -> list[float]:
+        # Byte-level BPE uses at most one token per UTF-8 byte. Leave space
+        # for the Qwen prompt in each of the server's 1024-token slots.
+        query = pairs[0][0].encode("utf-8")[:256].decode("utf-8", errors="ignore")
+        available = 900 - len(query.encode("utf-8"))
+        documents = [text.encode("utf-8")[:available].decode("utf-8", errors="ignore") for _, text in pairs]
+        try:
+            response = httpx.post(self.url, json={"query": query, "documents": documents},
+                                  timeout=4.0, trust_env=False, follow_redirects=False)
+            response.raise_for_status()
+            data = response.json()
+        except (httpx.HTTPError, ValueError, RecursionError):
+            raise RuntimeError("HTTP reranker unavailable or malformed response") from None
+        rows = data.get("results") if isinstance(data, dict) else None
+        if not isinstance(rows, list) or len(rows) != len(documents):
+            raise ValueError("Invalid reranker result count")
+        # llama.cpp sorts by relevance. Fusion needs the original candidate order.
+        scores = {}
+        for row in rows:
+            if not isinstance(row, dict):
+                raise ValueError("Invalid reranker result")
+            index, score = row.get("index"), row.get("relevance_score")
+            if type(index) is not int or not 0 <= index < len(rows) or index in scores:
+                raise ValueError("Invalid reranker result index")
+            if type(score) not in (float, int) or not 0 <= score <= 1:
+                raise ValueError("Invalid reranker score")
+            scores[index] = score
+        if not any(scores.values()):
+            raise ValueError("HTTP reranker returned only zero scores")
+        return [scores[i] for i in range(len(rows))]
+
+
 class HybridRetriever:
     """In-memory retrieval for the small course corpus.
 
     Set embedding_model to a SentenceTransformers ID or local path for dense
     embeddings, and reranker_model to a CrossEncoder ID or local path for
-    learned reranking. Defaults require no model downloads.
+    learned reranking. As an alternative, setting reranker_url sends queries
+    and candidate excerpts to that service. Defaults require no model downloads.
     """
 
     def __init__(
@@ -225,6 +297,8 @@ class HybridRetriever:
         *,
         embedding_model: str | None = None,
         reranker_model: str | None = None,
+        reranker_url: str | None = None,
+        rerank_k: int = _RERANK_SHORTLIST,
         dense_threshold: float | None = None,
         candidate_k: int = 20,
         bm25_weight: float = 1.0,
@@ -234,6 +308,12 @@ class HybridRetriever:
     ) -> None:
         if candidate_k < 1:
             raise ValueError("candidate_k must be positive")
+        if type(rerank_k) is not int or rerank_k < 1:
+            raise ValueError("rerank_k must be a positive integer")
+        if reranker_url and reranker_model:
+            raise ValueError("Configure only one of reranker_url and reranker_model")
+        self._rerank_k = rerank_k
+        self._reranker = _HttpReranker(reranker_url) if reranker_url else None
         if any(not math.isfinite(weight) or weight <= 0 for weight in (bm25_weight, dense_weight)):
             raise ValueError("RRF weights must be positive finite numbers")
         if use_faiss and not embedding_model:
@@ -265,6 +345,7 @@ class HybridRetriever:
         self._dense_weight = dense_weight
         self._postings: dict[str, list[tuple[int, float, bool]]] = defaultdict(list)
         self._document_concepts: list[set[str]] = []
+        self._evidence_concepts: list[set[str]] = []
         n = len(documents)
         field_counts = [[Counter(self._tokenize(_normalize(field))) for field in item] for item in fields]
         average_lengths = [max(1, sum(sum(counts.values()) for counts in field) / max(1, n))
@@ -284,16 +365,20 @@ class HybridRetriever:
                 self._postings[term].append((i, count, in_evidence))
             concepts = {term for _, term in _concepts(_normalize(" ".join(item[:2])))}
             self._document_concepts.append(concepts)
+            # A broad tag such as "CSMA/CD与以太网" helps recall but does
+            # not by itself mean a question discusses collision detection.
+            # Grant the extra topic boost only for matches in the content.
+            stem = _clean_field(documents[i].get("question") or documents[i].get("text") or "")
+            self._evidence_concepts.append({term for _, term in _concepts(_normalize(stem + "\n" + item[1]))})
             concept_document_frequency.update(concepts)
             token_counts.append(weighted_counts)
         self._idf = {term: math.log1p((n - len(postings) + 0.5) / (len(postings) + 0.5)) for term, postings in self._postings.items()}
         self._concept_idf = {term: math.log1p(n / count) for term, count in concept_document_frequency.items()}
         self._encoder = None
-        self._reranker = None
         self._faiss = None
         self.vector_index = "in-memory"
         self.dense_backend = embedding_model or "lexical-concept-cosine"
-        self.reranker_backend = reranker_model or "rrf-topic-affinity"
+        self.reranker_backend = "llama.cpp · Qwen3" if reranker_url else (reranker_model or "rrf-topic-affinity")
         self._dense_threshold = dense_threshold if dense_threshold is not None else (0.5 if embedding_model else 0.07)
         if embedding_model:
             try:
@@ -324,8 +409,20 @@ class HybridRetriever:
                 max_length=256,
                 activation_fn=Sigmoid(),
             )
+        if self._reranker is not None:
+            # Scope the cache to this immutable index and this model. Keys
+            # include the exact reranker input and the ordered candidate IDs.
+            # Do not cache a mutable API result or a failed prediction.
+            self._predict = lru_cache(maxsize=64)(self._predict)
 
-    def _concept_vector(self, counts: Mapping[str, float], concepts: set[str]) -> dict[str, float]:
+    def _predict(self, query: str, shortlist: tuple[int, ...]) -> tuple[float, ...]:
+        pairs = [(query, _rerank_text(self.documents[i])) for i in shortlist]
+        values = tuple(float(v) for v in self._reranker.predict(pairs, batch_size=8, show_progress_bar=False))
+        if len(values) != len(shortlist) or not all(math.isfinite(v) for v in values):
+            raise ValueError("invalid reranker predictions")
+        return values
+
+    def _concept_vector(self, counts: Mapping[str, float], concepts: Set[str]) -> dict[str, float]:
         vector = {
             token: math.sqrt(count) * (0.5 + math.sqrt(self._idf[token]))
             for token, count in counts.items()
@@ -336,7 +433,7 @@ class HybridRetriever:
         magnitude = math.sqrt(sum(value**2 for value in vector.values()))
         return {token: weight / magnitude for token, weight in vector.items()} if magnitude else {}
 
-    def _lexical_support(self, original: set[str], concepts: set[str], allowed: set[int]) -> set[int]:
+    def _lexical_support(self, original: set[str], concepts: Set[str], allowed: set[int]) -> set[int]:
         hits: Counter[int] = Counter()
         cues = {term for term in original if not term.isdecimal()}
         for term in cues:
@@ -354,7 +451,7 @@ class HybridRetriever:
                     scores[i] += boost * self._idf[term] * count * 2.5 / (count + 1.5)
         return scores
 
-    def _cosines(self, query: _Query, concepts: set[str], allowed: set[int], supported: set[int]) -> dict[int, float]:
+    def _cosines(self, query: _Query, concepts: Set[str], allowed: set[int], supported: set[int]) -> dict[int, float]:
         if self._encoder is not None:
             query_text = _BGE_QUERY_PROMPT + query.expanded if "bge-small-zh" in self.dense_backend.casefold() else query.expanded
             query_vector = self._encoder.encode([query_text], normalize_embeddings=True, show_progress_bar=False)[0]
@@ -370,8 +467,7 @@ class HybridRetriever:
                 counts.update(self._tokenize(_normalize(alias)))
             query_vector = self._concept_vector(counts, concepts)
             scores = {i: sum(weight * self._vectors[i].get(term, 0.0) for term, weight in query_vector.items()) for i in supported}
-        # A learned encoder can recognize unseen paraphrases, but demands a stronger score when neither terms nor concept labels corroborate a match.
-        return {i: score for i, score in scores.items() if math.isfinite(score) and score >= (self._dense_threshold if i in supported else max(0.65, self._dense_threshold))}
+        return {i: score for i, score in scores.items() if math.isfinite(score) and score >= self._dense_threshold}
 
     def _rank(self, scores: dict[int, float], k: int) -> dict[int, int]:
         ordered = sorted(scores, key=lambda i: (-scores[i], self.documents[i]["id"]))
@@ -383,7 +479,7 @@ class HybridRetriever:
             raise ValueError(f"unsupported strategy: {strategy}")
         if k < 1:
             raise ValueError("k must be positive")
-        rewritten = _rewrite(query)
+        rewritten = _rewrite(query, year)
         query_info = rewritten.as_dict()
         allowed = {i for i, document in enumerate(self.documents) if year is None or document.get("year") == year}
         if not rewritten.normalized or not allowed:
@@ -395,10 +491,17 @@ class HybridRetriever:
 
         limit = max(k, self._candidate_k)
         original = set(self._tokenize(rewritten.normalized))
-        concepts = {term for _, term in _concepts(rewritten.normalized)}
+        concepts = rewritten.concepts
         supported = self._lexical_support(original, concepts, allowed)
         bm25 = self._bm25(rewritten, original, supported) if strategy != "dense" else {}
-        dense = self._cosines(rewritten, concepts, allowed, supported) if strategy != "bm25" else {}
+        similarities = self._cosines(rewritten, concepts, allowed, supported) if strategy != "bm25" else {}
+        dense = {i: s for i, s in similarities.items() if i in supported or s >= 0.65}
+        # When a paraphrase has too few literal matches, allow semantic-only
+        # candidates to compete, but require independent reranker confirmation.
+        provisional = set()
+        if strategy == "hybrid" and self._reranker is not None and len(bm25.keys() | dense.keys()) < k:
+            provisional = similarities.keys() - dense.keys()
+            dense = similarities
         bm25_rank = self._rank(bm25, limit)
         dense_rank = self._rank(dense, limit)
         candidates = bm25_rank.keys() | dense_rank.keys()
@@ -411,30 +514,32 @@ class HybridRetriever:
                 if self._chapters[i] in rewritten.chapters:
                     scores[i] *= 1.1
                 if topic_weight:
-                    coverage = sum(self._concept_idf[term] for term in sorted(concepts & self._document_concepts[i]))
+                    coverage = sum(self._concept_idf.get(term, 0.0) for term in sorted(concepts & self._evidence_concepts[i]))
                     scores[i] *= 1 + 0.55 * coverage / topic_weight
             else:
                 scores[i] = (bm25 if strategy == "bm25" else dense)[i]
         ranked = list(self._rank(scores, limit))
+        if provisional:
+            ranked.sort(key=lambda i: i in provisional)
         neural = {}
         final_scores = scores
         if self._reranker is not None and strategy == "hybrid" and ranked:
             # Retrieval uses aliases for recall. The model sees the user's wording
             # so appended topic names cannot replace the original intent.
-            shortlist = ranked[:max(k, _RERANK_SHORTLIST)]
-            pairs = [(query.strip(), self._passages[i]) for i in shortlist]
+            shortlist = tuple(ranked[:max(k, self._rerank_k)])
             try:
-                predictions = [float(value) for value in self._reranker.predict(pairs, batch_size=8, show_progress_bar=False)]
-                if len(predictions) == len(shortlist) and all(math.isfinite(score) for score in predictions):
-                    neural = dict(zip(shortlist, predictions))
-                    strongest_fused = scores[shortlist[0]]
-                    final_scores = {
-                        i: 0.9 * prediction + 0.1 * scores[i] / strongest_fused
-                        for i, prediction in neural.items()
-                    }
-                    ranked = list(self._rank(final_scores, k))
+                predictions = self._predict(query.strip(), shortlist)
+                neural = dict(zip(shortlist, predictions))
+                strongest_fused = max(scores[i] for i in shortlist)
+                final_scores = {
+                    i: 0.9 * prediction + 0.1 * scores[i] / strongest_fused
+                    for i, prediction in neural.items()
+                    if i not in provisional or prediction >= 0.5
+                }
+                ranked = list(self._rank(final_scores, k))
             except (RuntimeError, ValueError):
-                _LOG.warning("CrossEncoder failed, using fused scores", exc_info=True)
+                ranked = [i for i in ranked if i not in provisional]
+                _LOG.warning("Reranking failed, using fused scores", exc_info=True)
 
         results = []
         for i in ranked[:k]:

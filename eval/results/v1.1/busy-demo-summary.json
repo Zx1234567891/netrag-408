@@ -1,0 +1,93 @@
+{
+  "model": "qwen3-4b-instruct-2507-q4km",
+  "model_request_parameters": {
+    "temperature": 0,
+    "max_tokens": 320,
+    "response_format": {
+      "type": "json_object"
+    }
+  },
+  "corpus_mode": "demo",
+  "strategy": "hybrid",
+  "cases_sha256": "f1ca8b7e7fb970aee09479688c0baedef29badeb6dc9f5bce00d8f4007ceeaea",
+  "telemetry": {
+    "cases": 28,
+    "modes": {
+      "extractive": 9,
+      "calculation": 9,
+      "llm": 6,
+      "insufficient": 4
+    },
+    "model_calls": 15,
+    "cases_with_model_call": 15,
+    "accepted_model_answers": 6,
+    "accepted_model_abstentions": 1,
+    "completions_replaced_by_fallback": 0,
+    "calls_without_completion": 8,
+    "p95_ms": 4620.521,
+    "max_ms": 4632.188,
+    "within_5s": 28
+  },
+  "scores": {
+    "system_all": {
+      "answer_accuracy": {
+        "count": 24,
+        "total": 28,
+        "rate": 0.857143
+      },
+      "hallucination_rate": {
+        "count": 1,
+        "total": 28,
+        "rate": 0.035714
+      }
+    },
+    "system_answerable": {
+      "answer_accuracy": {
+        "count": 20,
+        "total": 24,
+        "rate": 0.833333
+      },
+      "hallucination_rate": {
+        "count": 1,
+        "total": 24,
+        "rate": 0.041667
+      }
+    },
+    "system_abstention": {
+      "answer_accuracy": {
+        "count": 4,
+        "total": 4,
+        "rate": 1.0
+      },
+      "hallucination_rate": {
+        "count": 0,
+        "total": 4,
+        "rate": 0.0
+      }
+    },
+    "model_answers": {
+      "answer_accuracy": {
+        "count": 4,
+        "total": 6,
+        "rate": 0.666667
+      },
+      "hallucination_rate": {
+        "count": 1,
+        "total": 6,
+        "rate": 0.166667
+      }
+    },
+    "model_accepted": {
+      "answer_accuracy": {
+        "count": 5,
+        "total": 7,
+        "rate": 0.714286
+      },
+      "hallucination_rate": {
+        "count": 1,
+        "total": 7,
+        "rate": 0.142857
+      }
+    }
+  }
+}

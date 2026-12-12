@@ -52,7 +52,8 @@ def evaluate(cases: list[dict], svc, strategy: str, judgments: dict[str, dict] |
         start = perf_counter()
         result = svc.retriever.search(query, k=3, year=case.get("year"), strategy=strategy)
         sources = [source_view(hit["document"], hit) for hit in result["results"]]
-        answer, mode = svc.generator.answer(query, sources, exact=bool(result["query_info"].get("exam_id")))
+        answer, mode = svc.generator.answer(query, sources, exact=bool(result["query_info"].get("exam_id")),
+                                            started_at=start)
         ms = (perf_counter() - start) * 1000
         ids = [source["id"] for source in sources]
         digest = hashlib.sha256(answer.encode()).hexdigest()

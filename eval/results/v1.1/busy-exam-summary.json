@@ -1,0 +1,84 @@
+{
+  "model": "qwen3-4b-instruct-2507-q4km",
+  "model_request_parameters": null,
+  "corpus_mode": "exam",
+  "strategy": "hybrid",
+  "cases_sha256": "53a50f1b1d423a5f147082b6a8643ee2b8f882952cb0bdb0567a9eb0f6eba28f",
+  "telemetry": {
+    "cases": 6,
+    "modes": {
+      "extractive": 6
+    },
+    "model_calls": 0,
+    "cases_with_model_call": 0,
+    "accepted_model_answers": 0,
+    "accepted_model_abstentions": 0,
+    "completions_replaced_by_fallback": 0,
+    "calls_without_completion": 0,
+    "p95_ms": 4.825,
+    "max_ms": 4.825,
+    "within_5s": 6
+  },
+  "scores": {
+    "system_all": {
+      "answer_accuracy": {
+        "count": 6,
+        "total": 6,
+        "rate": 1.0
+      },
+      "hallucination_rate": {
+        "count": 0,
+        "total": 6,
+        "rate": 0.0
+      }
+    },
+    "system_answerable": {
+      "answer_accuracy": {
+        "count": 6,
+        "total": 6,
+        "rate": 1.0
+      },
+      "hallucination_rate": {
+        "count": 0,
+        "total": 6,
+        "rate": 0.0
+      }
+    },
+    "system_abstention": {
+      "answer_accuracy": {
+        "count": 0,
+        "total": 0,
+        "rate": null
+      },
+      "hallucination_rate": {
+        "count": 0,
+        "total": 0,
+        "rate": null
+      }
+    },
+    "model_answers": {
+      "answer_accuracy": {
+        "count": 0,
+        "total": 0,
+        "rate": null
+      },
+      "hallucination_rate": {
+        "count": 0,
+        "total": 0,
+        "rate": null
+      }
+    },
+    "model_accepted": {
+      "answer_accuracy": {
+        "count": 0,
+        "total": 0,
+        "rate": null
+      },
+      "hallucination_rate": {
+        "count": 0,
+        "total": 0,
+        "rate": null
+      }
+    }
+  }
+}

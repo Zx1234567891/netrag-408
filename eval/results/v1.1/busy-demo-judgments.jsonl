@@ -1,0 +1,28 @@
+{"id": "gen-layer-mapping", "answer_sha256": "ef098f3ed22d6e7c6865f6bc4eee480c25f20c0f70f96df746e931380b9e3e59", "correct": true, "hallucinated": false, "reason": "抽取内容直接说明网络接口层覆盖物理和链路层，应用层覆盖表示层。"}
+{"id": "gen-delay", "answer_sha256": "08c8ac47da9395b4416393d91b379a842d17fe0f1948982d254f828528d8a4c4", "correct": true, "hallucinated": false, "reason": "发送与传播时延分别为 1.2 ms 和 1.5 ms，单程相加为 2.7 ms。"}
+{"id": "gen-bottleneck", "answer_sha256": "b1475e6b84c18a4d2fab217842e55be2b87cf2de217640ea28e38b1f86ed4ad6", "correct": true, "hallucinated": false, "reason": "取三段链路中最小的 10 Mb/s，并说明协议开销等会降低有效吞吐量。"}
+{"id": "gen-nyquist", "answer_sha256": "2e703a330dde7ca497b65b341c6056c98953979d222e5f75457c15db61216a0e", "correct": true, "hallucinated": false, "reason": "2B 得到 4000 Baud，每码元 4 bit，对应 16000 bit/s。"}
+{"id": "gen-shannon", "answer_sha256": "6524f4e3bb9f222204308dc44f34c8cb1eb14daa451949e74111ea7fa8aacf0c", "correct": true, "hallucinated": false, "reason": "20 dB 转为线性比 100，代入香农公式得到约 33.3 kb/s。"}
+{"id": "gen-multiplexing", "answer_sha256": "b3a726fc071df9e8a02d1a0049a83509f37f4586667277ac4774e3fc10f37cf5", "correct": true, "hallucinated": false, "reason": "抽取内容依次对应按频带同时传输的频分和按时隙轮转的时分，明确固定时分保留空闲时隙。"}
+{"id": "gen-switch", "answer_sha256": "8a88c2798c1424b5222174166d8c6f007d94e9752df8af6d0095d45701ca94b2", "correct": false, "hallucinated": false, "reason": "抽取的资料说明源地址学习和泛洪，但以端口 1 举例，没有给出本题的映射 A 到端口 5。"}
+{"id": "gen-stopwait", "answer_sha256": "063bd54e60b7b5d1477264a10c79cc8411a23459db74fb95dfcb6e6f5ab86edc", "correct": true, "hallucinated": false, "reason": "抽取的材料覆盖确认丢失、超时重传 0、去重和重发确认。"}
+{"id": "gen-gbn-sr", "answer_sha256": "7e381bb525102ba95882163b1f09456773ac8cf1cabe9b1bde1810631f6234b3", "correct": true, "hallucinated": false, "reason": "序号空间为 8，GBN 与等大 SR 窗口上限分别为 7 和 4，乱序缓存判定正确。"}
+{"id": "gen-vlan", "answer_sha256": "a76f9504d43b606ece2888e1e987a94c2a99cd302716208fad5e85ccce2af7e7", "correct": true, "hallucinated": false, "reason": "抽取内容明确不同 VLAN 隔离二层广播，跨 VLAN 通信需要三层转发。"}
+{"id": "gen-crc", "answer_sha256": "976a350842fa5fe5903565f32daf6cdf752d570253a6869f0f7c94eb2105200c", "correct": false, "hallucinated": false, "reason": "给出了 r 阶补 r 个零的规则和漏检可能，但示例是 3 阶，没有给出本题所求的补 5 个零。"}
+{"id": "gen-fragmentation", "answer_sha256": "65c8a8d7dd9492a42cb1b829ab6b7703721de119cb84e4c04f2901eb83b01414", "correct": true, "hallucinated": false, "reason": "非末片按照 8 字节对齐，三片载荷、偏移字段和 MF 标志均核算一致。"}
+{"id": "gen-longest-prefix", "answer_sha256": "a3701ebafbb854a82129cddb29b8ae7896299bc0980b5ab123c7a46a4dafa972", "correct": true, "hallucinated": false, "reason": "列出所有命中项，按最长匹配选取 /25 对应的丙。"}
+{"id": "gen-arp", "answer_sha256": "dcb2d66ae698088fb7396eec54a7eba288572dbf5c1a8759a4ae19052e2c6351", "correct": true, "hallucinated": false, "reason": "抽取内容说明首跳寻找网关的 MAC 地址，而 IP 数据报仍以远端服务器为目的地。"}
+{"id": "gen-ipv6", "answer_sha256": "770cccb017cb028207ca994c359bd1797dcf4d4d775b72036232fe73bbc787f5", "correct": true, "hallucinated": false, "reason": "抽取内容正确指出 IPv6 中间路由器不分片，通常丢弃超大包并向源端发送 Packet Too Big。"}
+{"id": "gen-napt", "answer_sha256": "5233659b0cb6f33b60c29ae4013c3cf45e3ab35300f76194f6ffeac62ed1b48c", "correct": true, "hallucinated": false, "reason": "题设中两个会话用不同公网端口区分，回包按公网地址和端口映射到原内网主机。"}
+{"id": "gen-handshake", "answer_sha256": "ce4a598137cde4784d86cf9694e0ed8b524fce83f9defa37b30ab8a471c018d0", "correct": true, "hallucinated": false, "reason": "两端 SYN 各占一个序号，第二、三步的 seq 和 ack 数值均正确。"}
+{"id": "gen-time-wait", "answer_sha256": "1aa0bfb9f38a2e2d407865aae1a66331425fbfa0889f26d2b6a33f4ead5dc4fc", "correct": false, "hallucinated": true, "reason": "误把旧报文与重传 FIN 互相混淆说成等待原因，遗漏对方未收到末次 ACK 时可重新确认 FIN 的关键机制。"}
+{"id": "gen-congestion", "answer_sha256": "311e044a570d54f47cb3bb60ccad13f6acea05d31a5014c29f1293c0da8dc4ed", "correct": true, "hallucinated": false, "reason": "慢开始 4 轮由 1 倍增至 16 MSS，达到阈值后每轮约增加 1 MSS。"}
+{"id": "gen-flow-v-congestion", "answer_sha256": "b7d09da47033a5b3a69f68f2a9163115427b3b2ea346aabda14e19d30bd46386", "correct": true, "hallucinated": false, "reason": "分别给出接收端和网络路径的控制机制，指出 rwnd 和 cwnd 的共同限制。"}
+{"id": "gen-byte-stream", "answer_sha256": "d0bc362d269871fab849ee7bdeedda9f0c6d0bcf6b3951e7c3051fff37baf77c", "correct": true, "hallucinated": false, "reason": "指出 TCP 字节流不保留消息边界，给出定长、分隔符和长度前缀三种可行方案。"}
+{"id": "gen-dns", "answer_sha256": "790b22402844049cfd98b95538ecc503644a6d03479f75cc837547ab9c5f9bd9", "correct": false, "hallucinated": false, "reason": "列对了三个服务器层级，但仅复述主机等待结果，未明确递归查询应给出最终答案或错误。"}
+{"id": "gen-dhcp", "answer_sha256": "2ab164fc865d470e9f4a9bec6ffe03f41ce253a062867032684ebedb6a18d595", "correct": true, "hallucinated": false, "reason": "直接使用考点资料，四次消息的顺序和发送方正确，明确客户端用 Request 选择配置。"}
+{"id": "gen-http-cache", "answer_sha256": "2172a44369896e50e3d1f6c82cb84090b973c5ef859eb28ef1fe85c34de90740", "correct": true, "hallucinated": false, "reason": "正确给出 If-None-Match 条件请求与 304 后复用响应体。"}
+{"id": "gen-insufficient-stamp", "answer_sha256": "614b59c68b42841ffa888cac018bbea5d50fe3fa692c9c6b73adf23dbf3eac25", "correct": true, "hallucinated": false, "reason": "提示资料不足，未虚构估价。"}
+{"id": "gen-insufficient-address", "answer_sha256": "09e3c3f436713a336ddf490f1977181ea0cc6573b6fc120737d9053a8df7412d", "correct": true, "hallucinated": false, "reason": "没有设备或租约记录时提示条件不足，未猜测 IP。"}
+{"id": "gen-insufficient-exam", "answer_sha256": "6af7c4e5967d841b297a7c8ead96f55876f451ec7e9796293080ab7b2032e8dc", "correct": true, "hallucinated": false, "reason": "说明检索范围内没有对应真题，未编造答案。"}
+{"id": "gen-insufficient-fiber", "answer_sha256": "5b7fb5b2770ac29ddb446279546adbd2de52c4011fad3eb0b2dfa543fd0ed2e7", "correct": true, "hallucinated": false, "reason": "缺少实际测量依据时拒绝给出具体长度。"}
