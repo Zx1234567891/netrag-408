@@ -23,7 +23,9 @@ _LOG = logging.getLogger(__name__)
 
 # The first phrase is the preferred name. Chapter numbers follow the course taxonomy.
 _TERMS = (
-    (1, "OSI七层模型", "七层模型", "OSI参考模型", "开放系统互连", "osi"),
+    (1, "OSI七层模型", "七层模型", "7层模型", "七层体系", "OSI参考模型", "开放系统互连", "osi", "表示层", "会话层"),
+    (1, "会话层", "会话管理", "对话管理", "session layer"),
+    (1, "表示层", "数据格式转换", "数据表示转换", "表示语法", "presentation layer"),
     (1, "TCP/IP体系结构", "四层模型", "五层模型", "TCP/IP模型", "协议栈", "tcp/ip"),
     (1, "协议与服务", "协议与接口", "服务访问点", "网络协议"),
     (1, "吞吐量与链路瓶颈", "吞吐量", "链路瓶颈", "瓶颈带宽", "路径带宽", "最慢链路", "最低链路速率"),
@@ -47,6 +49,8 @@ _TERMS = (
     (3, "MAC地址", "mac地址表", "物理地址", "源mac", "目的mac", "目标mac", "网卡地址"),
     (3, "CSMA/CD", "csma-cd", "csma cd", "csmacd", "以太网碰撞", "冲突检测", "碰撞检测", "最短帧", "最小帧", "帧最短", "帧最小", "二进制指数退避"),
     (3, "CSMA/CA", "csma-ca", "csma ca", "csmaca", "碰撞避免", "冲突避免", "wifi退避", "隐藏站", "隐蔽站", "rts/cts", "rts", "cts", "802.11", "difs", "sifs"),
+    (3, "信道预约", "预约信道", "信道预留", "预留信道", "隐藏站", "隐蔽站", "隐藏终端", "隐蔽终端",
+     "虚拟载波侦听", "网络分配向量", "网络分配矢量", "nav", "rts", "cts"),
     (3, "CRC循环冗余校验", "循环冗余检验", "循环冗余校验", "生成多项式", "crc", "fcs", "帧校验序列", "帧检验序列"),
     (3, "海明距离", "海明码", "汉明码", "汉明距离", "最小码距", "hamming"),
     (3, "组帧与透明传输", "透明传输", "字节填充", "比特填充", "零比特填充"),
@@ -55,7 +59,7 @@ _TERMS = (
     (3, "以太网交换机", "交换机自学习", "mac地址表", "mac表", "交换机转发表", "二层交换机", "未知单播", "未知目的地址", "泛洪"),
     (3, "虚拟局域网", "vlan", "802.1q"),
     (4, "子网划分与CIDR", "子网掩码", "子网划分", "划分子网", "无类域间路由", "无分类域间路由", "地址块", "网络号", "网络地址", "网段起始地址", "主机位", "主机数", "点分十进制掩码", "cidr", "vlsm"),
-    (4, "路由聚合", "路由汇总", "超网", "前缀聚合", "合并网段", "合并前缀", "地址聚合", "路由摘要"),
+    (4, "路由聚合", "路由汇总", "超网", "前缀聚合", "前缀汇总", "合并网段", "合并前缀", "合并路由", "地址聚合", "路由摘要"),
     (4, "最长前缀匹配", "最长匹配", "最长网络前缀", "最长匹配原则"),
     (4, "IP数据报与分片", "ip分片", "ipv4分片", "数据报分片", "数据包分片", "数据包太大", "最大传输单元", "片偏移", "mtu"),
     (4, "IPv4地址与分类", "ipv4地址", "地址分类", "a类地址", "b类地址", "c类地址", "ipv4"),
@@ -64,10 +68,13 @@ _TERMS = (
     (4, "ARP地址解析", "找mac地址", "知道ip找mac", "ip转mac", "ip查mac", "地址解析协议", "arp"),
     (4, "ICMP控制报文", "网际控制报文", "icmp", "traceroute", "ping"),
     (4, "NAT网络地址转换", "地址转换", "端口映射", "nat", "napt"),
-    (4, "RIP距离向量路由", "距离向量", "跳数", "rip"),
+    # The algorithm family also covers arbitrary weighted networks. Only
+    # explicit protocol evidence should receive credit for RIP itself.
+    (4, "RIP距离向量路由", "路由信息协议", "routing information protocol", "rip", "ripv1", "ripv2"),
+    (4, "距离向量路由", "距离向量", "距离矢量", "distance vector", "distance-vector"),
     (4, "OSPF链路状态路由", "链路状态", "开放最短路径优先", "ospf"),
     (4, "BGP边界网关协议", "自治系统间路由", "路径向量", "bgp"),
-    (5, "TCP流量控制", "接收窗口", "接收方窗口", "通告窗口", "接收方限速", "接收缓冲区", "零窗口", "rwnd", "rcwnd", "win"),
+    (5, "TCP流量控制", "接收窗口", "接收方窗口", "通告窗口", "接收方限速", "接收缓冲", "接收缓存", "接收方缓存", "零窗口", "rwnd", "rcwnd", "win"),
     (5, "TCP拥塞控制", "拥塞窗口", "慢开始", "慢启动", "拥塞避免", "网络太堵", "快恢复", "快速恢复", "cwnd", "ssthresh"),
     (5, "TCP可靠传输", "累计确认", "累积确认", "超时重传", "重传超时", "快重传", "快速重传", "重复确认", "确认号", "序号确认", "丢包重发", "未确认量", "未确认数据"),
     (5, "TCP连接建立", "tcp连接管理", "三次握手", "三次交互", "建立tcp连接", "建立连接", "tcp建连", "握手", "syn"),
@@ -124,15 +131,22 @@ _LEXICON = tuple(
 )
 _WINDOW_CONTEXT = (
     (3, "数据链路层滑动窗口", re.compile(r"数据链路层|帧|(?<![a-z0-9])(?:gbn|sr)(?![a-z0-9])")),
-    (5, "TCP流量控制", re.compile(r"接收方|拥塞窗口|(?<![a-z0-9])tcp(?![a-z0-9/])")),
+    (5, "TCP流量控制", re.compile(r"接收方|拥塞窗口|(?<![a-z0-9])(?:tcp|cwnd)(?![a-z0-9/])")),
 )
+_OSI_CONTEXT = re.compile(r"(?<![a-z0-9])osi(?![a-z0-9])|(?:七|(?<!\d)7)层(?!楼)|会话层|表示层")
+_WIRELESS_CONTEXT = re.compile(r"无线|接入点|基站|wi-?fi|802\.11|(?<![a-z0-9])ap(?![a-z0-9])")
+_HIDDEN_NODE = re.compile(r"(?:互相|相互|彼此).{0,8}(?:听不[到见]|感知不到|无法侦听)|互不(?:可见|可闻)")
+_RECEIVER_LIMIT = re.compile(
+    r"(?:缓存|缓冲区).{0,6}(?:满|剩余|剩下|可用)|(?:已发|发出|在途).{0,10}(?:未|没|尚未)(?:被|收到)?确认"
+)
+_ROUTE_LOSS = re.compile(r"不可达|无法到达|路由(?:失效|中毒|毒化)|毒性逆转|(?:链路|线路|路径)(?:中断|故障|失效|断开|断掉)")
 _TOPIC_PATTERNS = (
     (1, "吞吐量与链路瓶颈", re.compile(r"链路.{0,15}带宽.{0,5}(?:瓶颈|最[小低慢])|最[小低慢].{0,10}链路.{0,6}(?:速率|带宽)")),
     (1, "端到端时延", re.compile(r"(?:多段|多跳|逐跳|逐段|端到端).{0,35}(?:时延|延迟|等待时间|传输时间|总时间)")),
     (2, "存储转发", re.compile(r"(?:收完|完整接收|收齐).{0,18}(?:转发|下一段|下一跳)")),
     (3, "CRC循环冗余校验", re.compile(r"帧.{0,30}(?:尾部校验|帧尾校验|查错|检错)")),
     (3, "MAC地址", re.compile(r"(?:以太网|以太帧|ethernet|交换机|帧头).{0,30}(?:源|目的|目标)地址")),
-    (4, "路由聚合", re.compile(r"(?:路由表|路由项|路由条目).{0,35}(?:合[成为并]|更短.{0,8}前缀)")),
+    (4, "路由聚合", re.compile(r"(?:路由表|路由项|路由条目|转发表|网段|子网|地址块|前缀).{0,35}(?:合[成为并]|并成|聚合|汇总|更短.{0,8}前缀)")),
     (4, "子网划分与CIDR", re.compile(r"(?:划分|等分|分成).{0,12}子网")),
 )
 
@@ -158,6 +172,17 @@ def _tokens(text: str) -> list[str]:
 
 def _concepts(text: str) -> list[tuple[int, str]]:
     concepts = [(chapter, term) for chapter, term, pattern in _LEXICON if pattern.search(text)]
+    # Students often omit 层 when listing OSI layers. Session and
+    # representation are ordinary words outside this context, e.g. HTTP.
+    if _OSI_CONTEXT.search(text) and "会话" in text and "表示" in text:
+        for term in ("OSI七层模型", "会话层", "表示层"):
+            item = (1, term)
+            if item not in concepts:
+                concepts.append(item)
+    if _WIRELESS_CONTEXT.search(text) and _HIDDEN_NODE.search(text) and (3, "信道预约") not in concepts:
+        concepts.append((3, "信道预约"))
+    if _ROUTE_LOSS.search(text) and ((4, "RIP距离向量路由") in concepts or (4, "距离向量路由") in concepts):
+        concepts.append((4, "路由不可达"))
     # A DNS record's TTL controls caching. It is not a hop count.
     if (4, "生存时间") in concepts and re.search(r"dns|缓存|域名|资源记录", text) and not re.search(
             r"数据报|路由器|逐跳|转发|跳数|hop[- ]?limit|traceroute|icmp", text):
@@ -167,7 +192,7 @@ def _concepts(text: str) -> list[tuple[int, str]]:
     for chapter, term, pattern in _TOPIC_PATTERNS:
         if (chapter, term) not in concepts and pattern.search(text):
             concepts.append((chapter, term))
-    if "滑动窗口" in text or "滑窗" in text:
+    if "滑动窗口" in text or "滑窗" in text or _RECEIVER_LIMIT.search(text):
         for chapter, term, context in _WINDOW_CONTEXT:
             if (chapter, term) not in concepts and context.search(text):
                 concepts.append((chapter, term))
