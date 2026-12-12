@@ -68,8 +68,8 @@ BGE-reranker-base 加载后，每路取 20 个候选，对融合后的前 8 个�
 导入真题后使用仓库的评测命令。详单会含本地答案，请保存在忽略目录。
 
 ```powershell
-.\.venv\Scripts\python.exe -m netrag.evaluate eval/retrieval-holdout.jsonl --data-dir local_data --strategy hybrid --output eval_local/retrieval-holdout.json
-.\.venv\Scripts\python.exe -m netrag.evaluate eval/retrieval-probes.jsonl --data-dir local_data --strategy hybrid --output eval_local/retrieval-probes.json
+.\.venv\Scripts\python.exe -m netrag.evaluate eval/samples/retrieval-holdout.jsonl --data-dir local_data --strategy hybrid --output eval_local/retrieval-holdout.json
+.\.venv\Scripts\python.exe -m netrag.evaluate eval/samples/retrieval-probes.jsonl --data-dir local_data --strategy hybrid --output eval_local/retrieval-probes.json
 ```
 
 安装 `requirements-models.txt` 后可按下列配置复现 Qwen3 重排。首次运行需要本地权重或模型下载。
@@ -82,5 +82,5 @@ $env:NETRAG_USE_JIEBA = '1'
 $env:NETRAG_CANDIDATE_K = '20'
 $env:OMP_NUM_THREADS = '4'
 $env:MKL_NUM_THREADS = '4'
-.\.venv\Scripts\python.exe -m netrag.evaluate eval/retrieval-confirmation.jsonl --data-dir local_data --strategy hybrid --output eval_local/retrieval-confirmation.json
+.\.venv\Scripts\python.exe -m netrag.evaluate eval/samples/retrieval-confirmation.jsonl --data-dir local_data --strategy hybrid --output eval_local/retrieval-confirmation.json
 ```

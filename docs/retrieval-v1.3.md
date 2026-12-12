@@ -31,7 +31,7 @@
 
 ## 数据与复测方式
 
-[原盲测集](../eval/retrieval-blind.jsonl)的 SHA-256 为 `e8f24702363bb02299083198cdf8ecee48ad28e93747f1e55ca3016c9619a0f3`，与上版一致。另一代理只依据原问题编写 18 条[同义改写](../eval/retrieval-paraphrase.jsonl)，未查看题库、排序实现、相关性标签或运行结果。改写问题在评分前冻结，随后程序按 ID 复制原标注。测试逐条核对除提问文本外的所有字段。
+[原盲测集](../eval/samples/retrieval-blind.jsonl)的 SHA-256 为 `e8f24702363bb02299083198cdf8ecee48ad28e93747f1e55ca3016c9619a0f3`，与上版一致。另一代理只依据原问题编写 18 条[同义改写](../eval/samples/retrieval-paraphrase.jsonl)，未查看题库、排序实现、相关性标签或运行结果。改写问题在评分前冻结，随后程序按 ID 复制原标注。测试逐条核对除提问文本外的所有字段。
 
 每题固定分母为 3，缺位计未命中。上下文精确率按相关来源所在位置的前缀精确率取平均。实验使用 162 道计网真题与 60 张原创考点卡、jieba、BM25F、BGE-small-zh-v1.5、FAISS 和 Qwen3-Reranker-0.6B Q8_0。每路召回 20 条，重排 8 条。六组 v1.3 运行均未发生重排回退。P95 统计服务端串行检索和本地答案组装，未启用生成模型。本次不评估大模型回答质量。
 
@@ -53,7 +53,7 @@ $env:NETRAG_USE_JIEBA = '1'
 $env:NETRAG_RERANKER_URL = 'http://127.0.0.1:8092'
 $env:NETRAG_RERANK_K = '8'
 foreach ($name in 'retrieval-blind','retrieval-paraphrase','retrieval-confirmation','retrieval-holdout','retrieval-fresh','exam') {
-    .\.venv\Scripts\python.exe -X utf8 -m netrag.evaluate "eval/$name.jsonl" --data-dir local_data --strategy hybrid --output "eval_local/$name-v13.json"
+    .\.venv\Scripts\python.exe -X utf8 -m netrag.evaluate "eval/samples/$name.jsonl" --data-dir local_data --strategy hybrid --output "eval_local/$name-v13.json"
 }
 ```
 

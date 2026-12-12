@@ -11,6 +11,7 @@ from netrag.evaluate import read_rows, retrieval_metrics
 
 
 EVAL = Path(__file__).resolve().parents[1] / "eval"
+SAMPLES = EVAL / "samples"
 
 
 SUITES_V12 = ("confirmation", "holdout", "exam", "fresh", "blind")
@@ -28,7 +29,7 @@ def test_report_matches_frozen_relevance_labels(release, suite):
     directory = EVAL / "results" / release
     report = json.loads((directory / f"{suite}.json").read_text(encoding="utf-8"))
     assert report["cases_file"] == ("exam.jsonl" if suite == "exam" else f"retrieval-{suite}.jsonl")
-    path = EVAL / report["cases_file"]
+    path = SAMPLES / report["cases_file"]
     assert hashlib.sha256(path.read_bytes().replace(b"\r\n", b"\n")).hexdigest() == report["cases_sha256"]
     cases = [case for case in read_rows(path) if case.get("relevant_ids")]
     assert len({case["id"] for case in cases}) == len(cases)
@@ -90,8 +91,8 @@ def test_report_matches_frozen_relevance_labels(release, suite):
     (("exam.jsonl", "retrieval-fresh.jsonl"), "robustness"),
 ])
 def test_paraphrases_only_change_question_text(sources, suite):
-    original = [row for name in sources for row in read_rows(EVAL / name) if row.get("relevant_ids")]
-    variants = read_rows(EVAL / f"retrieval-{suite}.jsonl")
+    original = [row for name in sources for row in read_rows(SAMPLES / name) if row.get("relevant_ids")]
+    variants = read_rows(SAMPLES / f"retrieval-{suite}.jsonl")
     assert len(original) == len(variants) == 18 * len(sources)
     for item, variant in zip(original, variants, strict=True):
         assert item["query"] != variant["query"]
@@ -102,7 +103,7 @@ def test_robustness_baseline_shortlist_matches_historical_results():
     root = EVAL / "results" / "v1.5"
     report = json.loads((root / "robustness.json").read_text(encoding="utf-8"))
     previous = json.loads((root / report["prior_results"]).read_text(encoding="utf-8"))
-    cases = read_rows(EVAL / report["cases_file"])
+    cases = read_rows(SAMPLES / report["cases_file"])
     upper = 0
     for case, row, before in zip(cases, report["v1.5"]["details"], previous["v1.4"]["details"], strict=True):
         assert case["id"] == before["id"] == row["id"]

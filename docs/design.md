@@ -68,7 +68,7 @@ flowchart LR
 
 ```text
 python -m pytest -q
-python -m netrag.evaluate eval/demo.jsonl
+python -m netrag.evaluate eval/samples/demo.jsonl
 ```
 
 自动测试覆盖资料导入、计网范围筛选、题号匹配、混合排序、计算规则、引用核对和 API。Chrome 桌面与手机尺寸已在演示模式和本地真题模式通过问答检查。演示评测使用原创查询，适合比较三种检索策略和检查计算输出。

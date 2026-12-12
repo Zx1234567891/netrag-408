@@ -38,7 +38,7 @@
 
 ## 换一种问法后能否达标
 
-[36 条新增改写](../eval/retrieval-robustness.jsonl)的 P@3 从 90/108（83.33%）提高到 **92/108（85.19%）**，距离 92% 目标还差 8 个位置。36 题中 2 题增加一条命中，34 题持平。每题至少有一个相关来源排进前三，且上下文精确率为 97.69%。这两项较高，仍有 16 个位置未命中。详见[两版逐题结果](../eval/results/v1.4/robustness.json)。
+[36 条新增改写](../eval/samples/retrieval-robustness.jsonl)的 P@3 从 90/108（83.33%）提高到 **92/108（85.19%）**，距离 92% 目标还差 8 个位置。36 题中 2 题增加一条命中，34 题持平。每题至少有一个相关来源排进前三，且上下文精确率为 97.69%。这两项较高，仍有 16 个位置未命中。详见[两版逐题结果](../eval/results/v1.4/robustness.json)。
 
 | 改写来源 | v1.3 | v1.4 | v1.4 对应原问法 |
 | --- | ---: | ---: | ---: |
@@ -73,6 +73,6 @@ $env:NETRAG_RERANKER_URL = 'http://127.0.0.1:8092'
 $env:NETRAG_CANDIDATE_K = '20'
 $env:NETRAG_RERANK_K = '8'
 foreach ($name in 'exam','retrieval-fresh','retrieval-paraphrase','retrieval-blind','retrieval-confirmation','retrieval-holdout','retrieval-robustness') {
-    .\.venv\Scripts\python.exe -X utf8 -m netrag.evaluate "eval/$name.jsonl" --data-dir local_data --strategy hybrid --output "eval_local/$name-v14.json"
+    .\.venv\Scripts\python.exe -X utf8 -m netrag.evaluate "eval/samples/$name.jsonl" --data-dir local_data --strategy hybrid --output "eval_local/$name-v14.json"
 }
 ```

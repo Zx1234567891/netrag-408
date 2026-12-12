@@ -12,11 +12,11 @@
 | [追加复测](../eval/results/v1.2/fresh.json) | 46/54 | 44/54 | 46/54（85.19%） | 92.59% | 3.01 s |
 | [最终盲测](../eval/results/v1.2/blind.json) | 47/54 | — | 47/54（87.04%） | 97.69% | 2.53 s |
 
-原确认集沿用[既有问题与相关性标注](../eval/retrieval-confirmation.jsonl)，文件 SHA-256 为 `ca84fd79da9ac2066a7afa0f05dac8ba1c1d707afda2124894eceb2da4124c0c`。重新运行 v1.1 后，18 题的前三条来源与[上版记录](../eval/results/v1.1/normal-retrieval-confirmation.json)逐一相同。本轮针对这组错例做过分析，因此 94.44% 反映的是这组固定问题上的改进。原开发集、真题回归和追加复测中，各题命中的来源数均与旧版一致。
+原确认集沿用[既有问题与相关性标注](../eval/samples/retrieval-confirmation.jsonl)，文件 SHA-256 为 `ca84fd79da9ac2066a7afa0f05dac8ba1c1d707afda2124894eceb2da4124c0c`。重新运行 v1.1 后，18 题的前三条来源与[上版记录](../eval/results/v1.1/normal-retrieval-confirmation.json)逐一相同。本轮针对这组错例做过分析，因此 94.44% 反映的是这组固定问题上的改进。原开发集、真题回归和追加复测中，各题命中的来源数均与旧版一致。
 
 首轮方案对所有多考点问题加入覆盖分。在“慢启动期间窗口如何随 RTT 增长”一类问题中，计时单位可能盖过拥塞控制本身。根据回归结果，最终版本把 RTT 在这种语境下作为原词保留，只有在明确询问耗时或时延时才额外扩展。最终版还缩小了覆盖分的介入范围。追加复测由另一代理在查看排序结果前独立拟题、标注，首轮汇总结果参与了上述回归检查。
 
-**独立盲测尚未达到 92%。** 排序代码冻结后，由未接触本轮排序代码、现有查询和跑分的独立代理根据相同语料拟定[最终盲测集](../eval/retrieval-blind.jsonl)，每章 3 题，共 18 题，含 93 个正例关联。两版均命中 47 个位置，距目标还差 3 个。各组都按原有标签计算，未为未标注来源追补正例。新增的两组问题由代理分别独立标注，存在漏标风险，尚未由教师复核。
+**独立盲测尚未达到 92%。** 排序代码冻结后，由未接触本轮排序代码、现有查询和跑分的独立代理根据相同语料拟定[最终盲测集](../eval/samples/retrieval-blind.jsonl)，每章 3 题，共 18 题，含 93 个正例关联。两版均命中 47 个位置，距目标还差 3 个。各组都按原有标签计算，未为未标注来源追补正例。新增的两组问题由代理分别独立标注，存在漏标风险，尚未由教师复核。
 
 最终排序实现 `netrag/retrieval.py` 的 SHA-256 为 `95db819dc2f4d775a417a8b701132741e43e2c0817fe028f51c565b7d7e2509c`。最终盲测集的 SHA-256 为 `e8f24702363bb02299083198cdf8ecee48ad28e93747f1e55ca3016c9619a0f3`。仓库中的分数核对测试会校验问题文件摘要，并根据已保存的来源编号和冻结标注重算各项指标。
 
@@ -58,7 +58,7 @@ $env:NETRAG_USE_JIEBA = '1'
 $env:NETRAG_RERANKER_URL = 'http://127.0.0.1:8092'
 $env:NETRAG_RERANK_K = '8'
 foreach ($name in 'retrieval-confirmation','retrieval-holdout','exam','retrieval-fresh','retrieval-blind') {
-    .\.venv\Scripts\python.exe -X utf8 -m netrag.evaluate "eval/$name.jsonl" --data-dir local_data --strategy hybrid --output "eval_local/$name-recheck.json"
+    .\.venv\Scripts\python.exe -X utf8 -m netrag.evaluate "eval/samples/$name.jsonl" --data-dir local_data --strategy hybrid --output "eval_local/$name-recheck.json"
 }
 ```
 

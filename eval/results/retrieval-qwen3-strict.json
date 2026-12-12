@@ -11,7 +11,7 @@
   "evaluation": "Frozen judgments. First set was used to diagnose the final alias change; confirmation was held blind for that change.",
   "sets": {
     "before_alias_first": {
-      "case_file": "eval/retrieval-holdout.jsonl",
+      "case_file": "eval/samples/retrieval-holdout.jsonl",
       "relevant_returns": 91,
       "slots": 99,
       "precision_at_3": 0.919192,
@@ -183,7 +183,7 @@
       }
     },
     "before_alias_confirmation": {
-      "case_file": "eval/retrieval-confirmation.jsonl",
+      "case_file": "eval/samples/retrieval-confirmation.jsonl",
       "relevant_returns": 46,
       "slots": 54,
       "precision_at_3": 0.851852,
@@ -280,7 +280,7 @@
       }
     },
     "before_alias_original_exam": {
-      "case_file": "eval/exam.jsonl",
+      "case_file": "eval/samples/exam.jsonl",
       "relevant_returns": 46,
       "slots": 54,
       "precision_at_3": 0.851852,
@@ -378,7 +378,7 @@
       }
     },
     "after_alias_confirmation": {
-      "case_file": "eval/retrieval-confirmation.jsonl",
+      "case_file": "eval/samples/retrieval-confirmation.jsonl",
       "relevant_returns": 46,
       "slots": 54,
       "precision_at_3": 0.851852,
@@ -475,7 +475,7 @@
       }
     },
     "after_alias_original_exam": {
-      "case_file": "eval/exam.jsonl",
+      "case_file": "eval/samples/exam.jsonl",
       "relevant_returns": 46,
       "slots": 54,
       "precision_at_3": 0.851852,
@@ -573,7 +573,7 @@
       }
     },
     "after_alias_first": {
-      "case_file": "eval/retrieval-holdout.jsonl",
+      "case_file": "eval/samples/retrieval-holdout.jsonl",
       "relevant_returns": 93,
       "slots": 99,
       "precision_at_3": 0.939394,

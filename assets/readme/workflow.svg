@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+  width="1200" height="496" viewBox="0 0 1200 496" role="img" aria-labelledby="t d">
+  <title id="t">一次 TCP 提问如何找到出处</title>
+  <desc id="d">公开演示库使用 BM25 和向量检索，再按 RRF 融合排名。返回 TCP 三次握手、UDP、HTTP 持久连接三条考点，回答引用第一条。</desc>
+  <defs>
+    <path id="top" d="M77 244H92Q108 244 108 228V192Q108 176 124 176H378Q394 176 404 189L439 232H463"/>
+    <path id="bottom" d="M77 244H92Q108 244 108 260V296Q108 312 124 312H378Q394 312 404 299L439 256H463"/>
+    <path id="hub" d="M513 175Q522 170 531 175L580 203Q589 208 589 218V270Q589 280 580 285L531 313Q522 318 513 313L464 285Q455 280 455 270V218Q455 208 464 203Z"/>
+    <g id="first">
+      <rect x="766" y="122" width="383" height="80" rx="16"/>
+    </g>
+  </defs>
+  <rect width="1200" height="496" rx="24" fill="#F1F5FD"/>
+  <g font-family="Microsoft YaHei, PingFang SC, Arial, sans-serif">
+    <g id="query">
+      <path d="M64 39H96A9 9 0 0 1 105 48V67A9 9 0 0 1 96 76H78L63 87V76A9 9 0 0 1 54 67V48A9 9 0 0 1 64 39Z" fill="#245AE4"/>
+      <path d="M67 53H92M67 63H82" stroke="white" stroke-width="4" stroke-linecap="round"/>
+      <text x="128" y="76" font-size="40" font-weight="700" fill="#13264C">TCP 三次握手为什么需要第三次确认？</text>
+    </g>
+    <g id="channel-names" font-weight="700" font-size="34" text-anchor="middle">
+      <text x="249" y="156" fill="#245AE4" font-family="Segoe UI, Arial, sans-serif" font-size="38">BM25</text>
+      <text x="249" y="292" fill="#007768">向量检索</text>
+    </g>
+    <g stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-width="5">
+      <g stroke="#C2D0EC">
+        <use xlink:href="#top"/><use xlink:href="#bottom"/>
+        <path d="M584 244H733m-14-13 14 13-14 13"/>
+      </g>
+      <circle cx="67" cy="244" r="15" fill="#fff" stroke="#245AE4"/>
+      <circle cx="67" cy="244" r="6" fill="#245AE4" stroke="none"/>
+      <g id="two-routes">
+        <g stroke="#245AE4"><use xlink:href="#top"/><circle cx="249" cy="176" r="7" fill="#fff"/></g>
+        <g stroke="#008C79"><use xlink:href="#bottom"/><circle cx="249" cy="312" r="7" fill="#fff"/></g>
+      </g>
+      <path id="fused-route" stroke="#245AE4" d="M584 244H733m-14-13 14 13-14 13"/>
+    </g>
+    <g text-anchor="middle" id="fusion">
+      <use xlink:href="#hub" fill="#D0DDF9"/>
+      <text x="522" y="257" font-family="Segoe UI, Arial, sans-serif" font-size="37" font-weight="700" fill="#244583">RRF</text>
+      <text x="522" y="359" font-size="31" font-weight="700" fill="#253E70">排名融合</text>
+      <g id="fusion-active">
+        <use xlink:href="#hub" fill="#245AE4"/>
+        <text x="522" y="257" font-family="Segoe UI, Arial, sans-serif" font-size="37" font-weight="700" fill="#FFFFFF">RRF</text>
+      </g>
+    </g>
+    <g id="top-three" font-size="32" fill="#41597C">
+      <rect x="766" y="122" width="383" height="244" rx="16" fill="#FFFFFF"/>
+      <path d="M790 202H1125M790 282H1125" stroke="#DEEAFA" stroke-width="2"/>
+      <g font-size="29" font-family="Consolas, monospace" fill="#617696">
+        <text x="794" y="172">01</text>
+        <text x="794" y="253">02</text>
+        <text x="794" y="334">03</text>
+      </g>
+      <text x="859" y="174" font-weight="700">TCP 三次握手</text>
+      <text x="859" y="253">UDP</text>
+      <text x="859" y="334">HTTP 持久连接</text>
+      <g id="evidence">
+        <use xlink:href="#first" fill="#CAF3EA"/>
+        <text x="794" y="172" fill="#006E5E" font-size="29" font-weight="700" font-family="Consolas, monospace">01</text>
+        <text x="859" y="174" fill="#075E55" font-weight="700">TCP 三次握手</text>
+        <path d="M1090 162l10 10 18-21" fill="none" stroke-width="5" stroke="#007868" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+    </g>
+    <path fill="#0D1A37" d="M0 397H1200V472A24 24 0 0 1 1176 496H24A24 24 0 0 1 0 472Z"/>
+    <g id="intro">
+      <text x="54" y="458" font-size="32" fill="#A8C2E9" font-weight="700">检索</text>
+      <path d="M202 426V468" stroke="#415A80" stroke-width="2"/>
+      <text x="236" y="458" font-size="33" fill="#F6FAFF">从 60 张考点卡中找出能解释第三次握手的资料。</text>
+    </g>
+    <rect id="clear-intro" x="34" y="409" width="1132" height="74" fill="#0D1A37"/>
+    <g id="reply">
+      <g id="citation" font-weight="700">
+        <text x="54" y="458" font-size="32" fill="#6CE2D2">引用 [1]</text>
+        <path d="M202 426V468" stroke="#415A80" stroke-width="2"/>
+      </g>
+      <text x="236" y="458" font-size="33" fill="#F6FAFF">第三步让服务端确认自己的 SYN 已到达客户端。</text>
+    </g>
+  </g>
+</svg>

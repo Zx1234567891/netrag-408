@@ -63,6 +63,6 @@ $env:NETRAG_RERANKER_URL = 'http://127.0.0.1:8092'
 $env:NETRAG_CANDIDATE_K = '20'
 $env:NETRAG_RERANK_K = '8'
 foreach ($name in 'retrieval-robustness','exam','retrieval-fresh','retrieval-blind','retrieval-paraphrase','retrieval-confirmation','retrieval-holdout') {
-    .\.venv\Scripts\python.exe -X utf8 -m netrag.evaluate "eval/$name.jsonl" --data-dir local_data --strategy hybrid --output "eval_local/$name-v15.json"
+    .\.venv\Scripts\python.exe -X utf8 -m netrag.evaluate "eval/samples/$name.jsonl" --data-dir local_data --strategy hybrid --output "eval_local/$name-v15.json"
 }
 ```

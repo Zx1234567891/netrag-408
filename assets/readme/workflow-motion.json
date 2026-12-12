@@ -1,0 +1,95 @@
+{
+  "width": 1200,
+  "fps": 30,
+  "duration": 6,
+  "colors": 256,
+  "dither": "none",
+  "clip_to_base_alpha": true,
+  "max_size_mb": 2,
+  "reveals": [
+    {
+      "id": "two-routes",
+      "axis": "x",
+      "start": 0.2,
+      "end": 1.48,
+      "exit": {
+        "start": 5.25,
+        "end": 5.89
+      }
+    },
+    {
+      "id": "fused-route",
+      "axis": "x",
+      "start": 1.5,
+      "end": 2.22,
+      "exit": {
+        "start": 5.15,
+        "end": 5.8
+      }
+    }
+  ],
+  "layers": [
+    {
+      "id": "fusion-active",
+      "enter": {
+        "start": 1.05,
+        "end": 1.7,
+        "from": [
+          0,
+          0
+        ]
+      },
+      "exit": {
+        "start": 5.19,
+        "end": 5.76,
+        "to": [
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "evidence",
+      "enter": {
+        "start": 2,
+        "end": 2.62,
+        "from": [
+          0,
+          0
+        ]
+      },
+      "exit": {
+        "start": 5.05,
+        "end": 5.68,
+        "to": [
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "id": "clear-intro",
+      "enter": {"start": 2.15, "end": 2.46, "from": [0, 0]},
+      "exit": {"start": 5.42, "end": 5.73, "to": [0, 0]}
+    },
+    {
+      "id": "reply",
+      "enter": {
+        "start": 2.48,
+        "end": 2.92,
+        "from": [
+          0,
+          0
+        ]
+      },
+      "exit": {
+        "start": 5,
+        "end": 5.4,
+        "to": [
+          0,
+          0
+        ]
+      }
+    }
+  ]
+}

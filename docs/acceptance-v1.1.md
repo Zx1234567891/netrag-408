@@ -42,7 +42,7 @@
 
 ## 回答质量与耗时
 
-[公开问题集](../eval/generation.jsonl)含 24 条可回答问题、4 条应拒答问题。Codex 的另一代理按参考要点与证据逐题审查，遗漏必要结论判错，编造或错误因果另计幻觉。使用 SHA-256 将每条判定绑定到实际输出。该审查未经教师人工复核。样本有限，模型正文中一条错误即可使幻觉率超过 5%。
+[公开问题集](../eval/samples/generation.jsonl)含 24 条可回答问题、4 条应拒答问题。Codex 的另一代理按参考要点与证据逐题审查，遗漏必要结论判错，编造或错误因果另计幻觉。使用 SHA-256 将每条判定绑定到实际输出。该审查未经教师人工复核。样本有限，模型正文中一条错误即可使幻觉率超过 5%。
 
 | 样本 | 正确 | 幻觉 | P95 |
 | --- | ---: | ---: | ---: |
@@ -74,10 +74,10 @@ $env:NETRAG_LLM_BASE_URL = 'http://127.0.0.1:8090/v1'
 $env:NETRAG_LLM_MODEL = 'qwen3-4b-instruct-2507-q4km'
 $env:NETRAG_LLM_JSON_MODE = '1'
 $env:NETRAG_LLM_TIMEOUT = '4'
-.\.venv\Scripts\python.exe -X utf8 -m netrag.evaluate eval/retrieval-confirmation.jsonl --data-dir local_data --output eval_local/confirmation.json
-.\.venv\Scripts\python.exe -X utf8 -m netrag.evaluate eval/retrieval-holdout.jsonl --data-dir local_data --output eval_local/holdout.json
-.\.venv\Scripts\python.exe -X utf8 -m netrag.generation_benchmark run eval/generation.jsonl --output eval_local/demo-run.json
-.\.venv\Scripts\python.exe -X utf8 -m netrag.generation_benchmark run eval/generation-exam.jsonl --data-dir local_data --output eval_local/exam-run.json
+.\.venv\Scripts\python.exe -X utf8 -m netrag.evaluate eval/samples/retrieval-confirmation.jsonl --data-dir local_data --output eval_local/confirmation.json
+.\.venv\Scripts\python.exe -X utf8 -m netrag.evaluate eval/samples/retrieval-holdout.jsonl --data-dir local_data --output eval_local/holdout.json
+.\.venv\Scripts\python.exe -X utf8 -m netrag.generation_benchmark run eval/samples/generation.jsonl --output eval_local/demo-run.json
+.\.venv\Scripts\python.exe -X utf8 -m netrag.generation_benchmark run eval/samples/generation-exam.jsonl --data-dir local_data --output eval_local/exam-run.json
 .\.venv\Scripts\python.exe -X utf8 -m netrag.generation_benchmark score eval/results/v1.1/normal-demo-run.json eval/results/v1.1/normal-demo-judgments.jsonl
 ```
 

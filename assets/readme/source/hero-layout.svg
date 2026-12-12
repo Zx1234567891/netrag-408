@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+  width="1200" height="420" viewBox="0 0 1200 420" role="img" aria-labelledby="title desc">
+  <title id="title">NetRAG 408 · 计算机网络复习工作台</title>
+  <desc id="desc">从教材中展开计算机网络拓扑，左下展示 TCP 三次握手的报文顺序。</desc>
+  <defs>
+    <clipPath id="frame"><rect width="1200" height="420" rx="24"/></clipPath>
+    <radialGradient id="spot" cx=".77" cy=".48" r=".55" gradientTransform="translate(0 -.24) scale(1 1.5)">
+      <stop stop-color="#214BA2"/><stop offset=".58" stop-color="#142D61"/><stop offset="1" stop-color="#0D1A37"/>
+    </radialGradient>
+    <linearGradient id="mark" x2=".92" y2="1"><stop stop-color="#558fff"/><stop offset="1" stop-color="#1749dc"/></linearGradient>
+    <pattern id="nodes" width="32" height="32" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.25" fill="#97C4FF" opacity=".28"/>
+    </pattern>
+    <path id="arrow" d="M0 0H78m-9-8 9 8-9 8" stroke="#789CD6" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  </defs>
+  <g clip-path="url(#frame)">
+    <rect width="1200" height="420" fill="url(#spot)"/>
+    <path d="M560 0H1200V420H560Z" fill="url(#nodes)"/>
+    <g id="project-mark" transform="translate(58 45) scale(1.1)" fill="none">
+      <path fill="url(#mark)" d="M19.5 2a5 5 0 0 1 5 0l15 8.6a5 5 0 0 1 2.5 4.3v14.2a5 5 0 0 1-2.5 4.3l-15 8.6a5 5 0 0 1-5 0l-15-8.6A5 5 0 0 1 2 29.1V14.9a5 5 0 0 1 2.5-4.3z"/>
+      <path d="m12 28 0-12 20 12V16" stroke="white" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="m17 11 9 5.2M18 28l9 5.2" stroke="#94e1ff" stroke-width="3.2" stroke-linecap="round"/>
+    </g>
+    <g id="type" font-family="Segoe UI, Arial, sans-serif">
+      <text x="123" y="78" fill="#A8C2E9" font-weight="600" font-size="21" letter-spacing="4">COMPUTER NETWORKS</text>
+      <text x="53" y="202" font-size="102" font-weight="700" fill="#F6FAFF" letter-spacing="-4">NetRAG<tspan fill="#79B4FF" dx="22">408</tspan></text>
+      <text x="59" y="270" fill="#F6FAFF" font-family="Microsoft YaHei, PingFang SC, sans-serif" font-size="41" letter-spacing="2">计算机网络复习工作台</text>
+    </g>
+    <g id="handshake" transform="translate(63 351)" font-family="Consolas, monospace" font-size="27" font-weight="700" fill="#BCD2FA">
+      <text y="9">SYN</text>
+      <use xlink:href="#arrow" x="71"/>
+      <text x="172" y="9">SYN + ACK</text>
+      <use xlink:href="#arrow" x="342"/>
+      <text x="443" y="9" fill="#6CE2D2">ACK</text>
+    </g>
+    <g id="network-textbook">
+      <image xlink:href="hero-subject.png" x="607" y="5" width="578" height="410" preserveAspectRatio="xMidYMid meet"/>
+    </g>
+  </g>
+</svg>

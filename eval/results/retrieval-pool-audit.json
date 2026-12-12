@@ -1,5 +1,5 @@
 {
-  "query_set": "eval/retrieval-holdout.jsonl",
+  "query_set": "eval/samples/retrieval-holdout.jsonl",
   "scope": "supplemental pooled relevance assessment after pre-fix runs; frozen labels are unchanged",
   "review_method": "Codex adjudication against frozen criteria, with candidate IDs sorted and system/rank hidden",
   "unjudged_pairs_reviewed": 37,

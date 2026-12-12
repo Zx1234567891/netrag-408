@@ -9,8 +9,8 @@
 公开评测包含两组原创查询及来源 ID。演示组有 29 条用例，其中 26 条有排序标注；真题组有 24 条用例，其中 18 条有排序标注。真题组需要先导入本地交付包；评测文件没有转载题干、选项和解析。按题号精确查询单独验证，不参与排序指标。
 
 ```sh
-python -m netrag.evaluate eval/demo.jsonl --output eval_local/demo.json
-python -m netrag.evaluate eval/exam.jsonl --data-dir local_data --output eval_local/exam.json
+python -m netrag.evaluate eval/samples/demo.jsonl --output eval_local/demo.json
+python -m netrag.evaluate eval/samples/exam.jsonl --data-dir local_data --output eval_local/exam.json
 ```
 
 以下是 Windows / Python 3.12 默认离线后端的一次实测，不包含加载语料、初始化索引、浏览器往返或外部模型调用。延迟统计覆盖整组用例的检索和本地回答。
