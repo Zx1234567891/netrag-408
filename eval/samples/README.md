@@ -1,11 +1,12 @@
 # NetRAG 408 测试样例
 
-按[快速开始](../../README.md#快速开始)启动工作台。下面三个问题只用内置演示库就能验证。
+按[快速开始](../../README.md#快速开始)启动工作台。默认包含 162 道真题和 60 张考点卡。
 
 ## 手动试用
 
 | 复制到工作台的问题 | 预期结果 |
 | --- | --- |
+| 2024 年第 38 题怎么解？ | 返回 `2024_38`，参考选项 D，最短用时 60.04 秒。 |
 | TCP 三次握手为什么需要第三次确认？ | 服务端确认自己的 SYN 已到达客户端。点击引用可查看「TCP 三次握手」考点卡。 |
 | 192.168.10.77/26 的网络地址和广播地址是多少？ | 网络地址为 `192.168.10.64`，广播地址为 `192.168.10.127`。 |
 | TCP 接收窗口 8 KB，拥塞窗口 6 KB，在途 2 KB，还能发送多少？ | 还能发送 `min(8, 6) − 2 = 4 KB`。 |
@@ -15,10 +16,11 @@
 在仓库根目录激活虚拟环境后运行下列命令。默认依次测试 BM25、向量检索和混合检索，无需下载模型。
 
 ```sh
-python -m netrag.evaluate eval/samples/demo.jsonl --output eval_local/demo-result.json
+python -m netrag.evaluate eval/samples/exam.jsonl --output eval_local/exam.json
+python -m netrag.evaluate eval/samples/demo.jsonl --demo --output eval_local/demo-result.json
 ```
 
-下表列出全部 11 份 JSONL 文件，共 234 条记录。每行一个用例，`query` 是提问内容。标为「真题」的组需要先[导入本地真题](../../docs/setup.md#导入真题)，检索评测时加上 `--data-dir local_data`。
+下表列出全部 11 份 JSONL 文件，共 234 条记录。每行一个用例，`query` 是提问内容。「真题」组默认使用[内置题库](../../netrag/data/)。「演示」组加 `--demo` 以复现仅考点模式。检索评测默认只读进程环境变量，显式添加 `--env-file .env` 可用云端重排，可能产生费用。
 
 | 文件 | 条数 | 题库 | 测试内容 |
 | --- | ---: | --- | --- |

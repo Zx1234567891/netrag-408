@@ -33,7 +33,7 @@ def exam(year, number, **changes):
 
 
 def test_original_corpus_has_no_exam_counts():
-    corpus = load_corpus()
+    corpus = load_corpus(demo=True)
 
     assert corpus.mode == "demo"
     assert corpus.frequency == {}

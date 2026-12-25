@@ -18,6 +18,7 @@ from pydantic import BaseModel, Field, field_validator
 from . import __version__
 from .corpus import Corpus, load_corpus
 from .generation import AnswerGenerator, ModelConfig
+from .providers import ENV_FILE, cloud_provider, load_env
 from .retrieval import HybridRetriever
 
 STATIC = Path(__file__).with_name("static")
@@ -40,24 +41,45 @@ class Service:
     retriever: HybridRetriever
     generator: AnswerGenerator
     by_id: dict[str, dict]
+    knowledge_base: str
+    rerank_provider: str | None
+    chat_provider: str | None
 
 
-def create_service(data_dir: str | Path | None = None, llm_config: ModelConfig | None = None) -> Service:
-    corpus = load_corpus(data_dir or os.getenv("NETRAG_DATA_DIR") or None)
+def create_service(data_dir: str | Path | None = None, llm_config: ModelConfig | None = None,
+                   *, demo: bool = False) -> Service:
+    if not demo:
+        data_dir = data_dir or os.getenv("NETRAG_DATA_DIR") or None
+    corpus = load_corpus(data_dir, demo=demo)
+    provider = cloud_provider()
+    local_model = os.getenv("NETRAG_RERANKER_MODEL") or None
+    url = os.getenv("NETRAG_RERANKER_URL", "").strip()
+    # Explicit endpoints only receive their own key, never the preset's key.
+    rank = provider if not (local_model or url) else None
+    chat = provider if llm_config is None and not os.getenv("NETRAG_LLM_BASE_URL", "").strip() else None
     retriever = HybridRetriever(corpus.documents, embedding_model=os.getenv("NETRAG_EMBEDDING_MODEL") or None,
-                                reranker_model=os.getenv("NETRAG_RERANKER_MODEL") or None,
-                                reranker_url=os.getenv("NETRAG_RERANKER_URL") or None,
+                                reranker_model=local_model,
+                                reranker_url=rank.rerank_url if rank else url or None,
+                                reranker_api_key=rank.key if rank else os.getenv("NETRAG_RERANKER_API_KEY"),
+                                reranker_api_model=os.getenv("NETRAG_RERANKER_API_MODEL", "").strip()
+                                or (rank.rerank_model if rank else None),
+                                reranker_timeout=float(os.getenv("NETRAG_RERANKER_TIMEOUT", "4")),
                                 rerank_k=int(os.getenv("NETRAG_RERANK_K", "8")),
                                 candidate_k=int(os.getenv("NETRAG_CANDIDATE_K", "20")),
                                 bm25_weight=float(os.getenv("NETRAG_BM25_WEIGHT", "1")),
                                 dense_weight=float(os.getenv("NETRAG_DENSE_WEIGHT", "1")),
                                 use_jieba=os.getenv("NETRAG_USE_JIEBA", "0") == "1",
                                 use_faiss=os.getenv("NETRAG_USE_FAISS", "0") == "1")
-    return Service(corpus, retriever, AnswerGenerator(llm_config), {doc["id"]: doc for doc in corpus.documents})
+    generator = AnswerGenerator(llm_config)
+    return Service(corpus, retriever, generator, {doc["id"]: doc for doc in corpus.documents},
+                   "custom" if data_dir else "demo" if demo else "bundled",
+                   rank.name if rank else "custom" if url else None,
+                   (chat.name if chat else "custom") if generator.config.configured else None)
 
 
 def source_view(doc: dict, hit: dict | None = None) -> dict:
     public_fields = ("id", "kind", "year", "number", "question", "options", "answer", "analysis", "chapter", "tags",
+                     "analysis_source",
                      "osi_layer", "tcpip_layer", "quality_flags", "source_url", "type", "score_points", "errata")
     view = {k: doc[k] for k in public_fields if k in doc}
     if hit is not None:
@@ -74,10 +96,13 @@ def relevant_frequency(corpus: Corpus, docs: list[dict], limit: int = 6) -> list
     return [{"tag": tag, **corpus.frequency[tag]} for tag in ordered[:limit]]
 
 
-def create_app(data_dir: str | Path | None = None, llm_config: ModelConfig | None = None) -> FastAPI:
+def create_app(data_dir: str | Path | None = None, llm_config: ModelConfig | None = None, *,
+               demo: bool = False, env_file: Path | None = None) -> FastAPI:
     @asynccontextmanager
     async def lifespan(app: FastAPI):
-        app.state.service = create_service(data_dir, llm_config)
+        if env_file is not None:
+            load_env(env_file)
+        app.state.service = create_service(data_dir, llm_config, demo=demo)
         yield
 
     app = FastAPI(title="网络问答实验室 · NetRAG 408", version=__version__, lifespan=lifespan,
@@ -108,7 +133,8 @@ def create_app(data_dir: str | Path | None = None, llm_config: ModelConfig | Non
                 "dense_backend": Path(svc.retriever.dense_backend).name,
                 "reranker": Path(svc.retriever.reranker_backend).name,
                 "vector_index": svc.retriever.vector_index, "tokenizer": svc.retriever.tokenizer_backend,
-                "llm_configured": svc.generator.config.configured}
+                "knowledge_base": svc.knowledge_base, "rerank_provider": svc.rerank_provider,
+                "llm_provider": svc.chat_provider, "llm_configured": svc.generator.config.configured}
 
     @app.get("/api/catalog")
     def catalog(request: Request):
@@ -146,11 +172,13 @@ def create_app(data_dir: str | Path | None = None, llm_config: ModelConfig | Non
                 "frequency": relevant_frequency(svc.corpus, sources)}
         if ask:
             exam_id = result["query_info"].get("exam_id")
+            body["generation_status"] = "skipped"
             if exam_id and query.year and not exam_id.startswith(f"{query.year}_"):
                 answer = f"题号中的年份与筛选的 {query.year} 年不一致。请切换年份或选择「全部年份」后重试。"
                 mode = "insufficient"
             else:
-                answer, mode = svc.generator.answer(query.query, sources, exact=bool(exam_id), started_at=start)
+                answer, mode = svc.generator.answer(query.query, sources, exact=bool(exam_id),
+                                                    started_at=start, trace=body)
             body.update(answer=answer, mode=mode)
         body["elapsed_ms"] = round((perf_counter() - start) * 1000, 2)
         return body
@@ -166,4 +194,4 @@ def create_app(data_dir: str | Path | None = None, llm_config: ModelConfig | Non
     return app
 
 
-app = create_app()
+app = create_app(env_file=ENV_FILE)

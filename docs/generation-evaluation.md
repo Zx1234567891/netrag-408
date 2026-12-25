@@ -19,7 +19,7 @@
 
 ## 口径和复现
 
-公开用例包含 24 条可回答问题和 4 条资料不足对照，覆盖概念、网络情境及需要从题设推导的计算。题面与 60 张原创知识卡分开编写。每条用例列出必须回答的事实和可核对的证据 ID。另有 6 条按题号定位的本地真题复核问题，使用自行编写的提问。公开仓库中的真题评测用例只含题号、评审要点和自编提问。 [公开用例](../eval/samples/generation.jsonl) · [真题用例](../eval/samples/generation-exam.jsonl)
+公开用例包含 24 条可回答问题和 4 条资料不足对照，覆盖概念、网络情境及需要从题设推导的计算。题面与 60 张原创知识卡分开编写。每条用例列出必须回答的事实和可核对的证据 ID。另有 6 条按题号定位的真题复核问题，使用自行编写的提问。 [公开用例](../eval/samples/generation.jsonl) · [真题用例](../eval/samples/generation-exam.jsonl)
 
 评测沿用产品的检索、提示词、引用验证和回退路径。运行程序记录送达用户的答案、检索证据 ID、模型调用、应答形式和延迟。模型请求有返回正文而系统最终回退时单独计数。模型按结构请求拒答并通过应用验证时，拒答单独记录。
 
@@ -35,11 +35,12 @@ llama-server --model Qwen3-4B-Instruct-2507-Q4_K_M.gguf --alias qwen3-4b-instruc
 ```
 
 ```powershell
+$env:NETRAG_PROVIDER = 'custom'
 $env:NETRAG_LLM_BASE_URL = 'http://127.0.0.1:8090/v1'
 $env:NETRAG_LLM_MODEL = 'qwen3-4b-instruct-2507-q4km'
 $env:NETRAG_LLM_JSON_MODE = '1'
 $env:NETRAG_LLM_TIMEOUT = '35'
-python -m netrag.generation_benchmark run eval/samples/generation.jsonl --output eval_local/generation-demo-run.json --capture-drafts
+python -m netrag.generation_benchmark run eval/samples/generation.jsonl --demo --output eval_local/generation-demo-run.json --capture-drafts
 python -m netrag.generation_benchmark run eval/samples/generation-exam.jsonl --data-dir local_data --output eval_local/generation-exam-run.json --capture-drafts
 python -m netrag.generation_benchmark score eval/results/generation-demo-run.json eval/results/generation-demo-judgments.jsonl
 ```

@@ -54,11 +54,7 @@ def test_foreign_material_is_excluded_from_the_index():
     assert d["analysis"] == "" and "analysis_mismatch" in d["quality_flags"]
 
 
-def test_index_is_a_preview_and_detail_is_loaded_separately(tmp_path, monkeypatch):
-    import os
-    for key in tuple(os.environ):
-        if key.startswith("NETRAG_"):
-            monkeypatch.delenv(key)
+def test_index_is_a_preview_and_detail_is_loaded_separately(tmp_path):
     item = row(2024)
     item["question"] += "<table><tr><td>数据</td></tr></table> ![](https://example.org/image)"
     (tmp_path / "documents.jsonl").write_text(json.dumps(item), encoding="utf8")

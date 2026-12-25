@@ -1,6 +1,7 @@
 """Regression coverage for grounded exam answers, abstentions and calculations."""
 
 import json
+from time import perf_counter
 
 import httpx
 import pytest
@@ -121,3 +122,74 @@ def test_unverified_inline_references_fall_back_to_grounded_concept(invalid):
         generator = AnswerGenerator(ModelConfig("http://example.test/v1", "model"), client)
         text, mode = generator.answer("DHCP 租约是什么？", [EXAM, CONCEPT])
     assert mode == "extractive" and "[lease]" in text and "无法核实" not in text
+
+
+@pytest.mark.parametrize(("base", "model", "siliconflow_qwen"), [
+    ("https://api.siliconflow.cn/v1", "Qwen/Qwen3-8B", True),
+    ("https://api.siliconflow.cn/v1/chat/completions/", "Qwen/Qwen3-8B", True),
+    ("https://api.siliconflow.cn/v1", "another-model", False),
+    ("https://provider.test/v1/", "Qwen/Qwen3-8B", False),
+])
+def test_chat_api_request_and_extended_timeout(monkeypatch, base, model, siliconflow_qwen):
+    key = "test-chat-token"
+    monkeypatch.setenv("NETRAG_LLM_BASE_URL", base)
+    monkeypatch.setenv("NETRAG_LLM_API_KEY", key)
+    monkeypatch.setenv("NETRAG_LLM_MODEL", model)
+    monkeypatch.setenv("NETRAG_LLM_JSON_MODE", "1")
+    monkeypatch.setenv("NETRAG_LLM_TIMEOUT", "25")
+    config = ModelConfig.from_env()
+    assert key not in repr(config)
+
+    def provider(request):
+        assert request.url.path == "/v1/chat/completions"
+        assert request.headers["Authorization"] == f"Bearer {key}"
+        assert key.encode() not in request.content
+        assert request.extensions["timeout"]["read"] == 25
+        payload = json.loads(request.content)
+        assert payload["model"] == model and payload["temperature"] == 0
+        assert payload["response_format"] == {"type": "json_object"}
+        assert "seed" not in payload
+        if siliconflow_qwen:
+            assert payload["enable_thinking"] is False
+        else:
+            assert "enable_thinking" not in payload
+        answer = {"answer": "地址租约有有效期。", "citations": ["lease"], "insufficient": False}
+        return httpx.Response(200, json={"choices": [{"message": {"content": json.dumps(answer)}}]})
+
+    with httpx.Client(transport=httpx.MockTransport(provider)) as client:
+        generator = AnswerGenerator(config, client)
+        text, mode = generator.answer("DHCP 租约是什么？", [CONCEPT], started_at=perf_counter() - 6)
+    assert mode == "llm" and "[lease]" in text
+
+
+@pytest.mark.parametrize("url", [
+    "https://user:secret@provider.test/v1", "https://provider.test/v1?token=secret",
+    "https://provider.test:65536/v1", "https://provider.test:unknown/v1", "file:///v1",
+])
+def test_invalid_chat_endpoint_is_disabled(url):
+    config = ModelConfig(url, "model")
+    assert not config.configured and "secret" not in repr(config)
+
+
+@pytest.mark.parametrize("failure", ["timeout", "redirect", "unauthorized", "bad-json", "echo"])
+def test_unavailable_chat_api_keeps_evidence_and_protects_key(failure, caplog):
+    key = "test-chat-token"
+
+    def provider(request):
+        assert request.url.host == "provider.test"
+        if failure == "timeout":
+            raise httpx.ReadTimeout(key)
+        if failure == "redirect":
+            return httpx.Response(307, headers={"Location": "https://other.test/"})
+        if failure == "unauthorized":
+            return httpx.Response(401, json={"error": key})
+        if failure == "bad-json":
+            return httpx.Response(200, text="Invalid JSON")
+        answer = {"answer": key, "citations": ["lease"], "insufficient": False}
+        return httpx.Response(200, json={"choices": [{"message": {"content": json.dumps(answer)}}]})
+
+    config = ModelConfig("https://provider.test/v1", "model", key)
+    with caplog.at_level("INFO"), httpx.Client(transport=httpx.MockTransport(provider), follow_redirects=True) as client:
+        text, mode = AnswerGenerator(config, client).answer("DHCP 租约是什么？", [CONCEPT])
+    assert mode == "extractive" and "[lease]" in text
+    assert key not in text and key not in caplog.text

@@ -5,10 +5,11 @@ from __future__ import annotations
 import ipaddress
 import json
 import logging
+import math
 import os
 import re
 import unicodedata
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from decimal import Decimal
 from time import perf_counter
 from urllib.parse import urlsplit
@@ -16,6 +17,7 @@ from urllib.parse import urlsplit
 import httpx
 
 from .network_math import calculate_network
+from .providers import cloud_provider
 from .retrieval import rewrite_query
 
 LOG = logging.getLogger(__name__)
@@ -323,7 +325,8 @@ def _exam_answer(source: dict) -> str:
         answer = f"{key}. {option}" if option else key
         parts.append(f"**题库答案**　{_source_text(answer)} {ref}")
     if source["analysis"]:
-        parts.append(f"**题库解析** {ref}\n\n{_source_text(source['analysis'])}")
+        label = "补充解析" if source.get("analysis_source") == "netrag-supplement" else "题库解析"
+        parts.append(f"**{label}** {ref}\n\n{_source_text(source['analysis'])}")
     else:
         parts.append("题库未提供独立解析，可展开原题核对题干和选项。")
     if _CIDR.search(source["question"]) and "stem_has_image" not in flags and not image:
@@ -334,29 +337,41 @@ def _exam_answer(source: dict) -> str:
 
 @dataclass(frozen=True)
 class ModelConfig:
-    base_url: str = ""
+    base_url: str = field(default="", repr=False)
     model: str = ""
-    api_key: str = ""
+    api_key: str = field(default="", repr=False)
     timeout: float = 4.0
     json_mode: bool = False
 
     @property
+    def chat_url(self) -> str:
+        base = self.base_url.strip().rstrip("/")
+        return base if base.endswith("/chat/completions") else base + "/chat/completions"
+
+    @property
     def configured(self) -> bool:
         try:
-            parts = urlsplit(self.base_url)
-            return bool(self.model and parts.scheme in {"http", "https"} and parts.hostname and not (parts.username or parts.password or parts.query or parts.fragment))
-        except ValueError:
+            url = httpx.URL(self.base_url.strip())
+            return bool(self.model.strip() and url.scheme in {"http", "https"} and url.host
+                        and not (url.userinfo or url.query or url.fragment)
+                        and (url.port is None or 0 < url.port <= 65535)
+                        and (not self.api_key or re.fullmatch(r"[!-~]+", self.api_key)))
+        except (httpx.InvalidURL, ValueError):
             return False
 
     @classmethod
     def from_env(cls) -> ModelConfig:
+        base = os.getenv("NETRAG_LLM_BASE_URL", "").strip().rstrip("/")
+        cloud = None if base else cloud_provider()
         try:
-            timeout = min(60.0, max(0.1, float(os.getenv("NETRAG_LLM_TIMEOUT", "4"))))
+            seconds = float(os.getenv("NETRAG_LLM_TIMEOUT", "20" if cloud else "4"))
+            timeout = min(60.0, max(0.1, seconds)) if math.isfinite(seconds) else 4.0
         except ValueError:
             timeout = 4.0
-        return cls(os.getenv("NETRAG_LLM_BASE_URL", "").strip().rstrip("/"),
-                   os.getenv("NETRAG_LLM_MODEL", "").strip(), os.getenv("NETRAG_LLM_API_KEY", "").strip(), timeout,
-                   os.getenv("NETRAG_LLM_JSON_MODE") == "1")
+        return cls(cloud.chat_base if cloud else base,
+                   os.getenv("NETRAG_LLM_MODEL", "").strip() or (cloud.chat_model if cloud else ""),
+                   cloud.key if cloud else os.getenv("NETRAG_LLM_API_KEY", "").strip(), timeout,
+                   os.getenv("NETRAG_LLM_JSON_MODE", "1" if cloud else "0") == "1")
 
 
 def _unsupported_quantity(answer: str, query: str, evidence: list[dict]) -> bool:
@@ -417,15 +432,21 @@ class AnswerGenerator:
         payload = {"model": self.config.model, "temperature": 0, "max_tokens": 320, "messages": messages}
         if self.config.json_mode:
             payload["response_format"] = {"type": "json_object"}
+        url = self.config.chat_url
+        if (url, self.config.model) in {
+            ("https://api.siliconflow.cn/v1/chat/completions", "Qwen/Qwen3-8B"),
+            ("https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions", "qwen-plus"),
+        }:
+            payload["enable_thinking"] = False
         try:
             timeout = self.config.timeout
             if deadline is not None:
-                timeout = min(timeout, deadline - perf_counter())
-                if timeout < 0.25:
+                remaining = deadline - perf_counter()
+                if remaining < 0.25:
                     return None
-            url = f"{self.config.base_url}/chat/completions"
+                timeout = min(timeout, remaining)
             if self.client:
-                response = self.client.post(url, headers=headers, timeout=timeout, json=payload)
+                response = self.client.post(url, headers=headers, timeout=timeout, json=payload, follow_redirects=False)
             else:
                 # Loopback inference never needs a system HTTP proxy.
                 local = urlsplit(url).hostname in {"localhost", "127.0.0.1", "::1"}
@@ -441,6 +462,8 @@ class AnswerGenerator:
                 return None
             if not isinstance(answer, str) or not answer.strip() or not isinstance(citations, list) or not citations:
                 return None
+            if self.config.api_key and self.config.api_key in answer:
+                return None
             if any(not isinstance(c, str) or c not in allowed for c in citations):
                 return None
             mentioned = set(re.findall(r"[\[【]\s*([a-zA-Z0-9][a-zA-Z0-9_-]*)\s*[\]】]", answer))
@@ -454,12 +477,15 @@ class AnswerGenerator:
             if unplaced:
                 answer += "\n\n参考来源 " + " ".join(f"[{citation}]" for citation in unplaced)
             return answer, "llm"
-        except (httpx.HTTPError, KeyError, IndexError, TypeError, ValueError, AttributeError) as exc:
+        except (httpx.HTTPError, httpx.InvalidURL, KeyError, IndexError, TypeError, ValueError, AttributeError,
+                RecursionError) as exc:
             LOG.info("LLM unavailable; using local answer (%s)", type(exc).__name__)
             return None
 
     def answer(self, query: str, sources: list[dict], *, exact: bool = False,
-               started_at: float | None = None) -> tuple[str, str]:
+               started_at: float | None = None, trace: dict | None = None) -> tuple[str, str]:
+        if trace is not None:
+            trace["generation_status"] = "skipped"
         normalized = unicodedata.normalize("NFKC", query)
         year = sources[0].get("year") if exact and len(sources) == 1 else None
         exam_id = rewrite_query(query, year=year)["exam_id"] if exact or re.search(r"(?:19|20)\d{2}", normalized) else None
@@ -489,10 +515,12 @@ class AnswerGenerator:
             best = (supporting[0].get("ranking") or {}).get("rerank_score")
             if best is not None and best >= 0.5:
                 supporting = [d for d in supporting if ((d.get("ranking") or {}).get("rerank_score") or 0) >= best / 2]
-            # Share the five-second target with retrieval. Leave room for the
-            # HTTP connection, response validation and rendering the fallback.
-            deadline = started_at + 4.6 if started_at is not None else None
+            # Keep the default five-second target. A longer explicit API
+            # timeout opts out of that budget, even after slow reranking.
+            deadline = started_at + 4.6 if started_at is not None and self.config.timeout <= 4 else None
             generated = self._model_answer(query, supporting, deadline)
+            if trace is not None:
+                trace["generation_status"] = "applied" if generated else "fallback"
             if generated:
                 return generated
 

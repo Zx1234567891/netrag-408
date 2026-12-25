@@ -13,6 +13,7 @@ from time import perf_counter
 from .app import create_service, source_view
 from .corpus import read_jsonl
 from .generation import ModelConfig
+from .providers import load_env
 
 
 def read_rows(path: Path) -> list[dict]:
@@ -102,7 +103,10 @@ def evaluate(cases: list[dict], svc, strategy: str, judgments: dict[str, dict] |
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("cases", type=Path, help="JSONL 检索标注与断言用例")
-    parser.add_argument("--data-dir", type=Path)
+    group = parser.add_mutually_exclusive_group()
+    group.add_argument("--data-dir", type=Path)
+    group.add_argument("--demo", action="store_true", help="仅用 60 张考点卡复测演示集")
+    parser.add_argument("--env-file", type=Path, help="显式加载模型配置，可能调用付费重排接口")
     parser.add_argument("--strategy", choices=("hybrid", "dense", "bm25", "all"), default="all")
     parser.add_argument("--judgments", type=Path, help="仅在单一策略下使用的人工审查 JSONL")
     parser.add_argument("--allow-llm", action="store_true", help="允许使用环境变量设置的生成服务")
@@ -115,7 +119,11 @@ def main() -> None:
     reviews = {row["id"]: row for row in review_rows}
     if len(reviews) != len(review_rows):
         parser.error("人工评审包含重复 ID")
-    service = create_service(args.data_dir, None if args.allow_llm else ModelConfig())
+    if args.env_file:
+        if not args.env_file.is_file():
+            parser.error("找不到指定的配置文件")
+        load_env(args.env_file)
+    service = create_service(args.data_dir, None if args.allow_llm else ModelConfig(), demo=args.demo)
     strategies = ("bm25", "dense", "hybrid") if args.strategy == "all" else (args.strategy,)
     results = [evaluate(cases, service, name, reviews) for name in strategies]
     if args.output:

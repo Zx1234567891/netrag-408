@@ -6,7 +6,7 @@ NetRAG 408 面向计算机网络考点和 408 真题。问答结果包含解析�
 
 ```mermaid
 flowchart LR
-    A[交付包 JSONL] --> B[本地校验与计网筛选]
+    A[内置真题或自行导入的 JSONL] --> B[本地校验与计网筛选]
     B --> C[结构化真题与考点频次]
     D[公开原创考点] --> E[建立倒排与向量索引]
     C --> E
@@ -18,9 +18,9 @@ flowchart LR
     N -->|精确题号| T[最多三条来源]
     K --> R[按章节和考点加权的 RRF]
     V --> R
-    R --> S[可选交叉编码器重排]
+    R --> S[云端 API 或本机重排]
     S --> T
-    T --> G[分步计算或来源约束问答]
+    T --> G[本地计算与直答或云端生成]
     C --> G
     G --> W[FastAPI 与中文工作台]
 ```
@@ -51,7 +51,7 @@ flowchart LR
 
 ## 运行模式与接口
 
-公开演示库内置原创考点，可以离线完成检索和基础问答。本地真题模式使用 `NETRAG_DATA_DIR` 指向导入结果，将真题与原创考点一起索引。默认使用考点词向量和 BM25，也可配置 BGE、FAISS、jieba 和交叉编码器。检索配置与是否启用大模型生成彼此独立。
+内置知识库包含 162 道计网真题和 60 张考点卡，可离线检索与问答。`--demo` 单独加载考点卡。`NETRAG_DATA_DIR` 或 `--data-dir` 替换内置真题。混合检索可接入[硅基流动或百炼 API](setup.md#云端重排与生成)，重排与生成都在服务端调用。超时或校验失败时回退到本地结果。
 
 | 接口 | 行为 |
 | --- | --- |
@@ -68,7 +68,8 @@ flowchart LR
 
 ```text
 python -m pytest -q
-python -m netrag.evaluate eval/samples/demo.jsonl
+python -m netrag.evaluate eval/samples/demo.jsonl --demo
+python -m netrag.evaluate eval/samples/exam.jsonl
 ```
 
 自动测试覆盖资料导入、计网范围筛选、题号匹配、混合排序、计算规则、引用核对和 API。Chrome 桌面与手机尺寸已在演示模式和本地真题模式通过问答检查。演示评测使用原创查询，适合比较三种检索策略和检查计算输出。

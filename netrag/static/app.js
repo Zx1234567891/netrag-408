@@ -3,6 +3,8 @@ import { $, api, btn, duration, el, facts, icon, iconBtn, labelOf, rich, showDia
 const pages = {ask: "智能问答", library: "题库浏览", saved: "我的收藏", topics: "考点分析"};
 const names = {hybrid: "混合检索", dense: "向量检索", bm25: "BM25 关键词检索"};
 const modes = {llm: "模型解析", extractive: "资料解析", calculation: "公式推导", insufficient: "资料不足"};
+const providers = {siliconflow: "硅基流动", dashscope: "阿里云百炼", custom: "自定义接口"};
+const bases = {bundled: "内置真题库", custom: "自定义题库", demo: "演示知识库"};
 const filters = ["find", "kind", "chapter", "lib-year"];
 const take = 12;
 let health, catalog, frequency, chapters, recent, saved, page, controller;
@@ -392,7 +394,7 @@ async function showSource(item) {
     }
     const solution = el("div", "solution");
     if (d.answer) solution.append(el("h3", "", exam ? "参考答案" : "知识要点"), rich(d.answer));
-    if (d.analysis) solution.append(el("h3", "", "解析"), rich(d.analysis));
+    if (d.analysis) solution.append(el("h3", "", d.analysis_source === "netrag-supplement" ? "补充解析" : "解析"), rich(d.analysis));
     else if (exam) solution.append(el("p", "notice", flags.includes("analysis_mismatch") ?
       "原解析与题干不符，已排除该解析。" : "题库没有提供独立解析。"));
     if (d.errata) solution.append(el("p", "notice", "勘误 · " + d.errata));
@@ -484,6 +486,10 @@ function showResult(entry, output) {
   side.append(panel(title("activity", "本次查询"), facts([
     ["检索方式", output.query_info.exam_id ? "精确题号" : names[entry.strategy]],
     ["年份范围", entry.year ? entry.year + " 年" : "全部年份"],
+    ["重排", output.query_info.rerank_status === "applied" ? (providers[health.rerank_provider] || "本地模型")
+      : output.query_info.rerank_status === "fallback" ? "重排失败，已用融合排序" : null],
+    ["生成", output.generation_status === "applied" ? providers[health.llm_provider]
+      : output.generation_status === "fallback" ? "模型结果不可用，已回退" : null],
     ["检索耗时", duration(output.retrieval_ms)],
     ["总耗时", duration(output.elapsed_ms)],
   ])));
@@ -553,8 +559,12 @@ function bind() {
     ["真题", exams() ? `${health.exam_count} 道 · ${health.years.length} 年` : "未导入"],
     ["原创考点", `${health.concept_count} 张`],
     ["分词", health.tokenizer], ["向量模型", health.dense_backend === "lexical-concept-cosine" ? "本地考点词向量" : health.dense_backend],
-    ["向量索引", health.vector_index], ["重排", health.reranker === "rrf-topic-affinity" ? "章节与考点加权" : health.reranker],
-    ["生成方式", health.llm_configured ? "已配置大模型 · 公式计算 · 资料抽取" : "公式计算 · 资料抽取"],
+    ["向量索引", health.vector_index],
+    ["重排", providers[health.rerank_provider] || (health.reranker === "rrf-topic-affinity" ? "章节与考点加权" : health.reranker)],
+    ["生成方式", health.llm_configured ? providers[health.llm_provider] + " · 公式计算 · 资料抽取" : "公式计算 · 资料抽取"],
+    ["API 配置", health.rerank_provider || health.llm_provider
+      ? "已配置的服务会收到问题和相关资料片段，实际使用情况见「本次查询」。"
+      : "可在项目根目录 .env 填入硅基流动或百炼通用密钥，重启后生效。"],
   ]));
   $("cancel").onclick = () => { stop(); $("question").focus(); };
   $("only-search").onchange = submitLabel;
@@ -592,7 +602,7 @@ async function init() {
       for (const y of [...health.years].reverse()) $(id).add(new Option(y + " 年", y));
     }
     $("year-box").hidden = $("kind").hidden = $("lib-year").hidden = !exams();
-    $("db-name").textContent = exams() ? "本地真题库" : "演示知识库";
+    $("db-name").textContent = bases[health.knowledge_base] || "知识库";
     $("db-count").textContent = exams() ? `${health.years.length} 年 · ${health.exam_count} 题` : `${health.concept_count} 张原创考点卡`;
     $("service").classList.add("ready");
     $("service").textContent = "服务在线";

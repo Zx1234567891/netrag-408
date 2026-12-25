@@ -16,6 +16,7 @@ import httpx
 from .app import create_service
 from .evaluate import evaluate, read_rows
 from .generation import ModelConfig
+from .providers import load_env
 
 
 def write_json(path: Path, value: dict) -> None:
@@ -23,14 +24,15 @@ def write_json(path: Path, value: dict) -> None:
     path.write_text(json.dumps(value, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
-def run(cases_path: Path, output: Path, data_dir: Path | None, strategy: str, capture_drafts: bool) -> dict:
+def run(cases_path: Path, output: Path, data_dir: Path | None, strategy: str, capture_drafts: bool,
+        *, demo: bool = False) -> dict:
     cases = read_rows(cases_path)
     if len({case["id"] for case in cases}) != len(cases):
         raise ValueError("生成评测用例 ID 必须唯一")
     config = ModelConfig.from_env()
     if not config.configured:
-        raise ValueError("请先设置 NETRAG_LLM_BASE_URL 和 NETRAG_LLM_MODEL")
-    svc = create_service(data_dir, config)
+        raise ValueError("请在 .env 中配置硅基流动、百炼通用密钥或自定义生成接口")
+    svc = create_service(data_dir, config, demo=demo)
     if (svc.corpus.mode == "exam" or capture_drafts) and not output.resolve().is_relative_to(Path("eval_local").resolve()):
         raise ValueError("真题和模型原始稿的运行记录必须保存在忽略提交的 eval_local 目录")
     for case in cases:
@@ -175,7 +177,9 @@ def main() -> None:
     record = subcommands.add_parser("run", help="调用模型并保存一次系统输出")
     record.add_argument("cases", type=Path)
     record.add_argument("--output", type=Path, required=True)
-    record.add_argument("--data-dir", type=Path)
+    group = record.add_mutually_exclusive_group()
+    group.add_argument("--data-dir", type=Path)
+    group.add_argument("--demo", action="store_true", help="仅用 60 张考点卡评测")
     record.add_argument("--strategy", choices=("hybrid", "dense", "bm25"), default="hybrid")
     record.add_argument("--capture-drafts", action="store_true", help="把模型原始稿保存在 eval_local 中以排查拒答和验证失败")
     review = subcommands.add_parser("score", help="汇总已经记录的评审，不重新调用模型")
@@ -184,7 +188,8 @@ def main() -> None:
     review.add_argument("--output", type=Path)
     args = parser.parse_args()
     if args.command == "run":
-        data = run(args.cases, args.output, args.data_dir, args.strategy, args.capture_drafts)
+        load_env()
+        data = run(args.cases, args.output, args.data_dir, args.strategy, args.capture_drafts, demo=args.demo)
         summary = telemetry(data["details"])
     else:
         data = json.loads(args.run.read_text(encoding="utf-8-sig"))

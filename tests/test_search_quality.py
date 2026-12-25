@@ -27,7 +27,7 @@ def test_explicit_and_filtered_question_numbers():
 
 
 def test_common_abbreviations_and_terms_retrieve_the_right_concept():
-    index = HybridRetriever(load_corpus().documents)
+    index = HybridRetriever(load_corpus(demo=True).documents)
     for query, key in (
         ("数据封装", "encapsulation"), ("奈氏定理", "nyquist"), ("香农极限", "shannon"),
         ("停等 ARQ", "stop-and-wait"), ("go back n", "gbn-sr"), ("CSMA-CD", "ethernet-collision"),

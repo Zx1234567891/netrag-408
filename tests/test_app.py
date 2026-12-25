@@ -1,5 +1,4 @@
 import json
-import os
 
 import httpx
 import pytest
@@ -10,16 +9,9 @@ from netrag.evaluate import retrieval_metrics
 from netrag.generation import AnswerGenerator, ModelConfig, calculate
 
 
-@pytest.fixture(autouse=True)
-def clean_netrag_environment(monkeypatch):
-    for key in tuple(os.environ):
-        if key.startswith("NETRAG_"):
-            monkeypatch.delenv(key)
-
-
 @pytest.fixture
 def client():
-    with TestClient(create_app(llm_config=ModelConfig())) as client:
+    with TestClient(create_app(llm_config=ModelConfig(), demo=True)) as client:
         yield client
 
 

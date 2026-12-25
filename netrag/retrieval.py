@@ -375,17 +375,30 @@ def _focus_passage(document: dict, topics: Set[str], available: int) -> str:
 
 
 class _HttpReranker:
-    """Opt-in llama.cpp endpoint. Send only the query and shortlisted passages."""
+    """Score candidate excerpts with a rerank API or the local llama.cpp server."""
 
-    def __init__(self, address: str) -> None:
+    def __init__(self, address: str, *, api_key: str | None, model: str | None, timeout: float) -> None:
         try:
             url = httpx.URL(address.strip())
         except httpx.InvalidURL:
             raise ValueError("Invalid reranker_url") from None
         if (url.scheme not in {"http", "https"} or not url.host or url.userinfo
-                or url.query or url.fragment):
+                or url.query or url.fragment or (url.port is not None and not 0 < url.port <= 65535)):
             raise ValueError("reranker_url must be an HTTP(S) URL without credentials, query or fragment")
-        self.url = url.copy_with(path="/reranking") if url.path == "/" else url
+        self.model = (model or "").strip()
+        key = (api_key or "").strip()
+        if key and not re.fullmatch(r"[!-~]+", key):
+            raise ValueError("Invalid reranker_api_key")
+        self._headers = {"Authorization": f"Bearer {key}"} if key else {}
+        self.timeout = timeout
+        path = url.path.rstrip("/")
+        if not path:
+            url = url.copy_with(path="/v1/rerank" if self.model or key else "/reranking")
+        elif path.endswith("/v1"):
+            url = url.copy_with(path=path + "/rerank")
+        self.url = url
+        local = url.host in {"127.0.0.1", "localhost", "::1"}
+        self.backend = "llama.cpp · Qwen3" if local and not (self.model or key) else "rerank-api"
 
     def predict(self, pairs: list[tuple[str, str]], **kwargs) -> list[float]:
         # Byte-level BPE uses at most one token per UTF-8 byte. Leave space
@@ -393,9 +406,12 @@ class _HttpReranker:
         query = pairs[0][0].encode("utf-8")[:_RERANK_QUERY_BYTES].decode("utf-8", errors="ignore")
         available = _RERANK_PAIR_BYTES - len(query.encode("utf-8"))
         documents = [text.encode("utf-8")[:available].decode("utf-8", errors="ignore") for _, text in pairs]
+        payload = {"query": query, "documents": documents}
+        if self.model:
+            payload.update(model=self.model, top_n=len(documents))
         try:
-            response = httpx.post(self.url, json={"query": query, "documents": documents},
-                                  timeout=4.0, trust_env=False, follow_redirects=False)
+            response = httpx.post(self.url, json=payload, headers=self._headers,
+                                  timeout=self.timeout, trust_env=False, follow_redirects=False)
             response.raise_for_status()
             data = response.json()
         except (httpx.HTTPError, ValueError, RecursionError):
@@ -403,7 +419,7 @@ class _HttpReranker:
         rows = data.get("results") if isinstance(data, dict) else None
         if not isinstance(rows, list) or len(rows) != len(documents):
             raise ValueError("Invalid reranker result count")
-        # llama.cpp sorts by relevance. Fusion needs the original candidate order.
+        # APIs sort by relevance. Fusion needs the original candidate order.
         scores = {}
         for row in rows:
             if not isinstance(row, dict):
@@ -425,7 +441,8 @@ class HybridRetriever:
     Set embedding_model to a SentenceTransformers ID or local path for dense
     embeddings, and reranker_model to a CrossEncoder ID or local path for
     learned reranking. As an alternative, setting reranker_url sends queries
-    and candidate excerpts to that service. Defaults require no model downloads.
+    and candidate excerpts to that service. Set reranker_api_model and
+    reranker_api_key for hosted APIs. Defaults require no model downloads.
     """
 
     def __init__(
@@ -435,6 +452,9 @@ class HybridRetriever:
         embedding_model: str | None = None,
         reranker_model: str | None = None,
         reranker_url: str | None = None,
+        reranker_api_model: str | None = None,
+        reranker_api_key: str | None = None,
+        reranker_timeout: float = 4.0,
         rerank_k: int = _RERANK_SHORTLIST,
         dense_threshold: float | None = None,
         candidate_k: int = 20,
@@ -449,8 +469,15 @@ class HybridRetriever:
             raise ValueError("rerank_k must be a positive integer")
         if reranker_url and reranker_model:
             raise ValueError("Configure only one of reranker_url and reranker_model")
+        if not reranker_url and (reranker_api_model or reranker_api_key):
+            raise ValueError("A reranker API model or key requires reranker_url")
+        if (type(reranker_timeout) not in (int, float) or not math.isfinite(reranker_timeout)
+                or reranker_timeout <= 0):
+            raise ValueError("reranker_timeout must be a positive finite number")
         self._rerank_k = rerank_k
-        self._reranker = _HttpReranker(reranker_url) if reranker_url else None
+        self._reranker = _HttpReranker(
+            reranker_url, api_key=reranker_api_key, model=reranker_api_model, timeout=reranker_timeout,
+        ) if reranker_url else None
         if any(not math.isfinite(weight) or weight <= 0 for weight in (bm25_weight, dense_weight)):
             raise ValueError("RRF weights must be positive finite numbers")
         if use_faiss and not embedding_model:
@@ -518,7 +545,7 @@ class HybridRetriever:
         self._faiss = None
         self.vector_index = "in-memory"
         self.dense_backend = embedding_model or "lexical-concept-cosine"
-        self.reranker_backend = "llama.cpp · Qwen3" if reranker_url else (reranker_model or "rrf-topic-affinity")
+        self.reranker_backend = self._reranker.backend if self._reranker else (reranker_model or "rrf-topic-affinity")
         self._dense_threshold = dense_threshold if dense_threshold is not None else (0.5 if embedding_model else 0.07)
         if embedding_model:
             try:
@@ -642,6 +669,7 @@ class HybridRetriever:
             raise ValueError("k must be positive")
         rewritten = _rewrite(query, year)
         query_info = rewritten.as_dict()
+        query_info["rerank_status"] = "skipped"
         allowed = {i for i, document in enumerate(self.documents) if year is None or document.get("year") == year}
         if not rewritten.normalized or not allowed:
             return {"query_info": query_info, "results": []}
@@ -723,9 +751,11 @@ class HybridRetriever:
                         for i in final_scores
                     }
                     ranked = list(self._rank(final_scores, k))
+                query_info["rerank_status"] = "applied"
             except (RuntimeError, ValueError):
+                query_info["rerank_status"] = "fallback"
                 ranked = [i for i in ranked if i not in provisional]
-                _LOG.warning("Reranking failed, using fused scores", exc_info=True)
+                _LOG.warning("Reranking failed, using fused scores")
 
         results = []
         for i in ranked[:k]:

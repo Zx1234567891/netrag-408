@@ -1,6 +1,6 @@
 # NetRAG 408 v1.1 验收记录
 
-2026 年 12 月 12 日，在同一台 Windows 电脑上使用本地模型顺序测试。公开仓库提供[逐项结果](../eval/results/v1.1/)，保留全部测试用例和原有相关性标签。真题原文、完整回答和模型权重只保留在本机。
+2026 年 12 月 12 日，在同一台 Windows 电脑上使用本地模型顺序测试。公开仓库提供[逐项结果](../eval/results/v1.1/)，保留全部测试用例和原有相关性标签。当次测试使用原始导入库。新版[内置真题库](../netrag/data/)已补充解析。
 
 ## 验收结论
 
@@ -59,7 +59,7 @@
 
 ## 复测
 
-按照 [README](../README.md) 导入本地数据并启动本机模型后，在仓库根目录另开 PowerShell。仅复核公开回答评分时，直接执行最后一条命令即可，无需本地模型。
+按照 [README](../README.md) 导入本地数据并启动本机模型后，在仓库根目录另开 PowerShell。仅复核公开回答评分时，直接执行最后一条命令即可，无需本地模型。已有云端配置时，先将 `$env:NETRAG_PROVIDER` 设为 `'custom'`，避免调用云服务。
 
 ```powershell
 $env:OMP_NUM_THREADS = '4'
@@ -76,7 +76,7 @@ $env:NETRAG_LLM_JSON_MODE = '1'
 $env:NETRAG_LLM_TIMEOUT = '4'
 .\.venv\Scripts\python.exe -X utf8 -m netrag.evaluate eval/samples/retrieval-confirmation.jsonl --data-dir local_data --output eval_local/confirmation.json
 .\.venv\Scripts\python.exe -X utf8 -m netrag.evaluate eval/samples/retrieval-holdout.jsonl --data-dir local_data --output eval_local/holdout.json
-.\.venv\Scripts\python.exe -X utf8 -m netrag.generation_benchmark run eval/samples/generation.jsonl --output eval_local/demo-run.json
+.\.venv\Scripts\python.exe -X utf8 -m netrag.generation_benchmark run eval/samples/generation.jsonl --demo --output eval_local/demo-run.json
 .\.venv\Scripts\python.exe -X utf8 -m netrag.generation_benchmark run eval/samples/generation-exam.jsonl --data-dir local_data --output eval_local/exam-run.json
 .\.venv\Scripts\python.exe -X utf8 -m netrag.generation_benchmark score eval/results/v1.1/normal-demo-run.json eval/results/v1.1/normal-demo-judgments.jsonl
 ```

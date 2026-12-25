@@ -49,6 +49,7 @@ def _serve(stack: ExitStack, http: httpx.Client, port: int, model: Path, alias: 
         [str(SERVER), "--model", str(model), "--alias", alias, "--host", "127.0.0.1", "--port", str(port),
          "--device", "Vulkan0", "--gpu-layers", "99", "--ctx-size", "8192", *args],
         stdout=log, stderr=subprocess.STDOUT, cwd=ROOT,
+        env={k: v for k, v in os.environ.items() if not k.upper().endswith("_API_KEY")},
         creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
     )
     stack.callback(_stop, process)
@@ -73,12 +74,11 @@ def main() -> None:
             pass
         else:
             if web.is_success and "exam_count" in web.json():
-                print("NetRAG 已在运行 http://127.0.0.1:8000/")
-                return
+                raise RuntimeError("8000 端口已有 NetRAG 实例。请先停止该实例，再切换到本地模型。")
             raise RuntimeError("端口 8000 已被占用。")
         for path in (SERVER, EMBED / "config.json", LLM, RANKER):
             if not path.is_file():
-                raise RuntimeError(f"缺少本地模型或程序 {path}。无需模型的演示版可用 python -m netrag 启动。")
+                raise RuntimeError(f"缺少本地模型或程序 {path}。使用内置题库与 API 请运行 python -m netrag。")
         _serve(stack, http, 8090, LLM, LLM_NAME, "--parallel", "1", "--seed", "408")
         _serve(stack, http, 8092, RANKER, RANKER_NAME, "--parallel", "8", "--batch-size", "2048",
                "--ubatch-size", "2048", "--rerank", "--pooling", "rank")
@@ -91,9 +91,11 @@ def main() -> None:
             "model": LLM_NAME, "messages": [{"role": "user", "content": "你好"}], "max_tokens": 3,
         }).raise_for_status()
 
-        for key in ("NETRAG_RERANKER_MODEL", "NETRAG_LLM_API_KEY", "NETRAG_DATA_DIR"):
+        for key in ("NETRAG_RERANKER_MODEL", "NETRAG_RERANKER_API_KEY", "NETRAG_RERANKER_API_MODEL",
+                    "NETRAG_LLM_API_KEY", "NETRAG_DATA_DIR"):
             os.environ.pop(key, None)
         os.environ.update(
+            NETRAG_PROVIDER="custom",
             HF_HUB_OFFLINE="1", OMP_NUM_THREADS="4", MKL_NUM_THREADS="4",
             NETRAG_EMBEDDING_MODEL=str(EMBED), NETRAG_RERANKER_URL="http://127.0.0.1:8092",
             NETRAG_RERANK_K="8", NETRAG_USE_FAISS="1", NETRAG_USE_JIEBA="1",

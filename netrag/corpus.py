@@ -1,4 +1,4 @@
-"""Load original concept cards and optional locally imported exam questions."""
+"""Load bundled networking exams and concept cards, or an explicit replacement corpus."""
 
 from __future__ import annotations
 
@@ -10,6 +10,7 @@ from pathlib import Path
 from typing import Iterable
 
 DEMO_PATH = Path(__file__).with_name("data") / "demo.jsonl"
+EXAM_PATH = DEMO_PATH.with_name("exams.jsonl")
 
 
 @dataclass(frozen=True)
@@ -123,15 +124,17 @@ def _read_documents(path: Path) -> list[dict]:
         ]
 
 
-def load_corpus(path: str | Path | None = None) -> Corpus:
-    """Include original demo cards by default; a local path adds exam questions.
+def load_corpus(path: str | Path | None = None, *, demo: bool = False) -> Corpus:
+    """Always include concept cards. A supplied file replaces the bundled exam set.
 
     Frequencies count exam questions containing each tag once per question.
     `recent` covers the latest exam year and its four preceding calendar years.
     """
+    if demo and path is not None:
+        raise ValueError("仅考点模式不能同时指定题库路径。")
     documents = _read_documents(DEMO_PATH)
-    if path is not None:
-        local = Path(path)
+    if not demo:
+        local = Path(path) if path is not None else EXAM_PATH
         if local.is_dir():
             local /= "documents.jsonl"
         documents.extend(_read_documents(local))

@@ -6,10 +6,10 @@
 
 ## 基线版本 e4eeac6d
 
-公开评测包含两组原创查询及来源 ID。演示组有 29 条用例，其中 26 条有排序标注；真题组有 24 条用例，其中 18 条有排序标注。真题组需要先导入本地交付包；评测文件没有转载题干、选项和解析。按题号精确查询单独验证，不参与排序指标。
+公开评测包含两组原创查询及来源 ID。演示组有 29 条用例，其中 26 条有排序标注。真题组有 24 条用例，其中 18 条有排序标注。复现历史基线需要先导入原始交付包，改用 v1.6 内置题库时去掉 `--data-dir local_data`。题号精确查询单独验证，不参与排序指标。
 
 ```sh
-python -m netrag.evaluate eval/samples/demo.jsonl --output eval_local/demo.json
+python -m netrag.evaluate eval/samples/demo.jsonl --demo --output eval_local/demo.json
 python -m netrag.evaluate eval/samples/exam.jsonl --data-dir local_data --output eval_local/exam.json
 ```
 
